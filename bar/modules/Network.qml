@@ -8,6 +8,7 @@ import qs.components
 // Network state via NetworkManager (click toggles the SSID)
 Chip {
     id: root
+    padding: 2   // Wi-Fi, brightness and volume sit tightly together
 
     property bool showName: false
     onClicked: showName = !showName

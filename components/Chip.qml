@@ -16,6 +16,7 @@ Item {
     property bool highlighted: false
     property bool opensMenu: false   // Whether clicking opens a menu (used for click handling while a menu is open)
     property bool draggable: false
+    property bool hoverable: false   // Not clickable, but still receives hover and scroll (when interactive: false)
     property color highlightColor: Theme.accentSoft
     readonly property bool hovered: mouse.containsMouse
     readonly property bool dragging: mouse.dragging
@@ -55,9 +56,9 @@ Item {
 
         anchors.fill: parent
         hoverEnabled: true
-        enabled: root.interactive
+        enabled: root.interactive || root.hoverable
         preventStealing: root.draggable
-        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+        acceptedButtons: root.interactive ? (Qt.LeftButton | Qt.RightButton | Qt.MiddleButton) : Qt.NoButton
         cursorShape: dragging ? Qt.ClosedHandCursor
                    : root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
 

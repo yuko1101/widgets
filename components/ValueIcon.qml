@@ -9,6 +9,7 @@ Item {
 
     property var parts: []
     property real value: 0          // 0..1 → shown as 0..100
+    property string text: Math.round(value * 100)   // Text to show (override to show something other than %, e.g. temperature)
     property bool showValue: false
     property real size: 16
     property color color: Theme.text
@@ -30,7 +31,7 @@ Item {
     }
     Text {
         anchors.centerIn: parent
-        text: Math.round(root.value * 100)
+        text: root.text
         font.family: Theme.monoFamily
         font.pixelSize: 10
         font.weight: Font.Bold

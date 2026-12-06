@@ -9,6 +9,7 @@ import qs.components
 // Scroll: ±5%  Click: toggle mute
 Chip {
     id: root
+    padding: 2   // Wi-Fi, brightness and volume sit tightly together
 
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property real volume: sink?.audio?.volume ?? 0

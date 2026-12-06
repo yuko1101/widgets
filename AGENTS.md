@@ -22,10 +22,10 @@ Guide for AI agents working in this repository. The human-facing overview is in 
 ```
 shell.qml          Entry point. Creates one Bar per screen via Variants
 bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow layer
-bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, Volume, Battery)
+bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, ScreenBrightness, Volume, Battery)
 components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu)
 config/            Singletons: Theme, Icons
-services/          Singletons: SysStats (CPU / memory usage), NetStats (network speed), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`)
+services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`)
 docs/screenshots/  Images for the README
 ```
 
@@ -91,7 +91,7 @@ nix shell nixpkgs#wlrctl nixpkgs#wtype nixpkgs#grim -c sh -c '
 ## QML / Quickshell pitfalls (learned the hard way)
 
 - **Property names starting with `on` do not work.** Names like `onAccent` are parsed as signal handlers and fail with `Cannot assign a value to a signal`. `hover` / `pressed` also collide with existing properties; use names like `hoverColor` / `pressedColor`.
-- **Do not give a module file the same name as a singleton.** A `bar/modules/SysStats.qml` would win through the directory's implicit import and refer to itself instead of `qs.services.SysStats` (hence the name `Resources.qml`).
+- **Do not give a module file the same name as a singleton.** A `bar/modules/SysStats.qml` would win through the directory's implicit import and refer to itself instead of `qs.services.SysStats` (hence the names `Resources.qml` and `ScreenBrightness.qml`).
 - **`DesktopEntries` loads asynchronously after startup.** Calling `heuristicLookup()` once at startup returns null. Reference `DesktopEntries.applications.values` inside the binding so it re-evaluates when the list updates.
 - **`ext-workspace` `coordinates` is an array** (e.g. `[0, 2]`). Sort workspaces lexicographically before displaying them.
 - **Beware of fractional pixels.** At scale 1.25, 10 logical px is 12.5 physical px. If a texture layer (`layer.enabled` + a `MultiEffect` shadow) is offset by half a pixel, every icon and text inside it blurs. Never offset the layer itself; put margins on child anchors, and round right-aligned widths up with `Math.ceil`.

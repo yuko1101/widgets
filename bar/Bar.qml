@@ -83,6 +83,7 @@ PanelWindow {
             Resources {}
             NetSpeed {}
             Network {}
+            ScreenBrightness {}
             Volume {}
             Battery {}
         }

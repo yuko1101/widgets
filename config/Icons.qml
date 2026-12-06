@@ -92,7 +92,32 @@ Singleton {
     function chevronLeft(): var { return [stroke("M14.5 6l-6 6 6 6")]; }
     function check(): var { return [stroke("M5.5 12.5l4.5 4.5 8.5-10")]; }
     function arrowDown(): var { return [stroke("M12 4v15.5M5.5 13l6.5 6.5 6.5-6.5")]; }
+    function arrowUp(): var { return [stroke("M12 20V4.5M5.5 11l6.5-6.5 6.5 6.5")]; }
+
     // Bolt (charging). Bounding box x 5.5..18.5 / y 2..22, centered on (12, 12)
+    function bolt(): var { return [filled("M13.5 2 5.5 13.5h6L10.5 22l8-11.5h-6z")]; }
+
+    // Flame (CPU temperature): outer flame outline + inner flame. The inner flame stays faint while cool (level < 0.4)
+    // Bounding box x 6.5..17.5 / y 3.5..20, centered roughly on (12, 12)
+    function flame(level: real): var {
+        return [
+            stroke("M12 3.5c.5 3.5 5.5 5.8 5.5 11a5.5 5.5 0 0 1-11 0c0-2.6 1.4-4.2 2.6-5.6.3 1.6 1 2.6 2.1 3.1C10.9 9.2 11.2 6.1 12 3.5z"),
+            dimmed(filled("M12 13c1.3 1.5 2.1 2.5 2.1 3.7a2.1 2.1 0 0 1-4.2 0c0-1.2.8-2.2 2.1-3.7z"), level < 0.4),
+        ];
+    }
+
+    // Sun (screen brightness): center circle + dots in 8 directions. Diagonal dots dim at low brightness (level < 0.5)
+    function sun(level: real): var {
+        // Filled circle of radius r centered at (cx, cy)
+        const dot = (cx, cy, r) => `M${cx} ${(cy - r).toFixed(2)}a${r} ${r} 0 1 1 0 ${2 * r}a${r} ${r} 0 1 1 0 ${-2 * r}z`;
+        const R = 7.6, d = (R / Math.SQRT2).toFixed(2) * 1, r = 1.35;
+        return [
+            filled(dot(12, 12, 3.6)),
+            dimmed(filled(dot(12, 12 - R, r) + dot(12, 12 + R, r) + dot(12 - R, 12, r) + dot(12 + R, 12, r)), false),
+            dimmed(filled(dot(12 - d, 12 - d, r) + dot(12 + d, 12 - d, r) + dot(12 - d, 12 + d, r) + dot(12 + d, 12 + d, r)), level < 0.5),
+        ];
+    }
+
     // Pushpin (pinning). Head + needle. Bounding box x 7..17 / y 3..21, centered on (12, 12)
     function pin(): var {
         return [
@@ -100,6 +125,4 @@ Singleton {
             stroke("M12 12v9"),
         ];
     }
-    function bolt(): var { return [filled("M13.5 2 5.5 13.5h6L10.5 22l8-11.5h-6z")]; }
-    function arrowUp(): var { return [stroke("M12 20V4.5M5.5 11l6.5-6.5 6.5 6.5")]; }
 }

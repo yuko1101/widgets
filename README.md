@@ -25,9 +25,10 @@ A close-up of the system area on the right: tray, CPU, RAM, network speed, Wi-Fi
 | Clock | — | Click to toggle seconds |
 | Media | MPRIS | Click: play/pause, right-click: next, middle-click: previous, scroll: previous/next |
 | Tray | StatusNotifierItem | Left-click: activate, middle-click: secondary action, right-click: menu. Pinned items are always shown; the rest hide behind "‹". Drag & drop to reorder (dropping across the divider pins / unpins). Pinning is also available at the bottom of each menu |
-| CPU / RAM | `/proc/stat`, `/proc/meminfo` | Hover to show usage, click to toggle detailed labels |
+| CPU / RAM / temperature | `/proc/stat`, `/proc/meminfo`, hwmon (coretemp, k10temp, …) | Hover to show values, click to toggle detailed labels |
 | Network speed | `/proc/net/dev` (physical NICs only, to avoid double-counting VPN tunnels) | Hover to show values, click to keep them shown |
 | Network | NetworkManager | Click to show the SSID / interface name |
+| Screen brightness | `/sys/class/backlight` + logind `SetBrightness` (no root needed) | Hover to show the level, scroll for ±5% |
 | Volume | PipeWire | Hover to show the level, scroll for ±5%, click to mute |
 | Battery | UPower | Charge shown as a ring, with a bolt inside while on AC power |
 
@@ -124,8 +125,9 @@ config/
   Theme.qml          Visual settings (singleton)
   Icons.qml          SVG icon definitions (singleton)
 services/
-  SysStats.qml       CPU / memory usage (singleton)
+  SysStats.qml       CPU / memory usage and CPU temperature (singleton)
   NetStats.qml       Download / upload speed (singleton)
+  Brightness.qml     Screen brightness, read and set (singleton)
   TrayPins.qml       Tray pin state and order (singleton; saved to ~/.local/state/quickshell/by-shell/<id>/tray.json)
 ```
 
