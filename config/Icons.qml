@@ -100,4 +100,9 @@ Singleton {
     // A triangle's centroid looks shifted left, so place it slightly left of its bounding box to look centered
     function play(): var { return [filled("M7.5 5.5v13a.8.8 0 0 0 1.2.7l10.4-6.5a.8.8 0 0 0 0-1.4L8.7 4.8a.8.8 0 0 0-1.2.7z")]; }
     function pause(): var { return [filled("M7 5h3v14H7zM14 5h3v14h-3z")]; }
+
+    // ---- UI (menus, etc.) ----
+    function chevronRight(): var { return [stroke("M9.5 6l6 6-6 6")]; }
+    function chevronLeft(): var { return [stroke("M14.5 6l-6 6 6 6")]; }
+    function check(): var { return [stroke("M5.5 12.5l4.5 4.5 8.5-10")]; }
 }

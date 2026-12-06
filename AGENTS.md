@@ -61,6 +61,22 @@ nix shell nixpkgs#grim nixpkgs#imagemagick -c sh -c '
 - Do not judge alignment by eye alone; measure bounding boxes with `magick ... -format "%@" info:`.
 - To capture a different configuration (e.g. `islands: true`), do not edit the working tree. Copy the tracked files to a scratch directory with `git ls-files`, edit the copy, and run that — otherwise the user's running instance hot-reloads the change.
 
+### Testing clicks and keys
+
+Interactive features such as menus can be exercised with a virtual pointer / keyboard (verified on niri). This moves the user's mouse pointer, so keep it short.
+
+```bash
+nix shell nixpkgs#wlrctl nixpkgs#wtype nixpkgs#grim -c sh -c '
+  wlrctl pointer move -4000 -4000; wlrctl pointer move 1296 46   # push to the top-left corner, then move to logical coords
+  wlrctl pointer click right; sleep 0.8; grim /tmp/x/a.png
+  wtype -k Down -k Down; sleep 0.5; grim /tmp/x/b.png
+'
+```
+
+- Coordinates are **logical** (physical px ÷ 1.25).
+- `wtype` keys go to whichever surface has keyboard focus. If focus is not where you expect, they land in the user's app, so never send keys with side effects such as `Return`.
+- A test copy appears as a second bar below the user's. Interact with that one to avoid touching the user's instance.
+
 ## Icons
 
 - Each function in [config/Icons.qml](config/Icons.qml) returns an array of parts: `{ d, fill?, dim?, color?, width? }`
@@ -80,6 +96,8 @@ nix shell nixpkgs#grim nixpkgs#imagemagick -c sh -c '
 - Convert `QList<T*>` properties with `Array.from(...)` before using `filter` / `sort`.
 - `Networking.devices`, `wifiDevice.networks`, `Mpris.players`, `SystemTray.items` and similar are models; read arrays from `.values`.
 - PipeWire nodes must be tracked with `PwObjectTracker { objects: [sink] }`, or `audio.volume` and friends are unavailable.
+- **Do not use xdg_popup grabs (`PopupWindow.grabFocus`) for popups.** During a grab the mouse press goes to the popup (to dismiss it), so another bar button cannot reopen a menu in one click; a grabbing popup opened from that click is dismissed by the compositor immediately, and Quickshell's `visible` stays true, leaving state out of sync. Draw menus on a transparent overlay layer below the bar (all edges anchored + `ExclusionMode.Normal` + `WlrLayer.Overlay`) and catch outside clicks with the overlay's MouseArea ([bar/modules/TrayMenu.qml](bar/modules/TrayMenu.qml)).
+- **`PopupAnchor.margins` shrinks the anchor rectangle**; it is not a margin that pushes the popup away.
 
 ## Shell environment
 

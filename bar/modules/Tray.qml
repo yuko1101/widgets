@@ -26,7 +26,7 @@ RowLayout {
             onClicked: m => {
                 if (m.button === Qt.LeftButton && !modelData.onlyMenu) modelData.activate();
                 else if (m.button === Qt.MiddleButton) modelData.secondaryActivate();
-                else if (modelData.hasMenu) menu.open();
+                else if (modelData.hasMenu) menu.toggle();
             }
             onWheel: w => modelData.scroll(w.angleDelta.y, false)
 
@@ -43,13 +43,12 @@ RowLayout {
                 }
             }
 
-            QsMenuAnchor {
+            // Custom-styled context menu
+            TrayMenu {
                 id: menu
-                menu: item.modelData.menu
-                anchor.item: item
-                anchor.edges: Edges.Bottom
-                anchor.gravity: Edges.Bottom
-                anchor.margins.top: Theme.islandPadding + 4
+                menuHandle: item.modelData.menu
+                anchorItem: item
+                ownerWindow: root.window
             }
         }
     }
