@@ -1,0 +1,103 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+
+// Hand-made icon set of SVG paths
+//
+// - Everything is designed on a 24x24 grid with stroke width 2 and round caps, with the shape centered on (12, 12)
+// - Each function returns an array of "parts", which components/Icon.qml renders
+//     { d: SVG path, fill: whether to fill (default: stroke), dim: draw faint, color: color override,
+//       width: stroke width override (24-grid units) }
+// - Shapes and opacity change continuously with state (charge, strength, …)
+Singleton {
+    id: root
+
+    function stroke(d: string): var { return { d: d }; }
+    function filled(d: string): var { return { d: d, fill: true }; }
+    function dimmed(part: var, on: bool): var { part.dim = on; return part; }
+
+    // ---- System ----
+
+    // CPU: speedometer (270° arc open at the bottom + needle pointing up-right + hub)
+    // The arc center is lowered to (12, 13.2) so the visual center between the arc's top and bottom sits at y=12
+    function cpu(): var {
+        return [
+            stroke("M6.34 18.86A8 8 0 1 1 17.66 18.86"),
+            stroke("M12 13.2 15.2 10"),
+            filled("M12 11.45a1.75 1.75 0 1 1 0 3.5a1.75 1.75 0 1 1 0-3.5z"),
+        ];
+    }
+
+    // Memory: chip (rounded square + 3 pins per side + rounded core)
+    // Three pins on a 4-grid pitch so they don't merge even at stroke width 2
+    // (exact pixel snapping depends on the output scale, so use round coordinates)
+    function memory(): var {
+        const pins = [8, 12, 16];
+        let d = "";
+        for (const p of pins)
+            d += `M${p} 3.75V6M${p} 18V20.25M3.75 ${p}H6M18 ${p}H20.25`;
+        return [
+            stroke("M8.5 6h7a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 15.5v-7A2.5 2.5 0 0 1 8.5 6z"),
+            stroke(d),
+            filled("M10.5 9.5h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z"),
+        ];
+    }
+
+    // ---- Volume ----
+    // Speaker + two sound waves. Wave opacity follows the volume; × when muted
+    function volume(v: real, muted: bool): var {
+        const speaker = { d: "M11 5 6.5 9H3.5v6h3l4.5 4z", fill: true };
+        if (muted || v <= 0)
+            return [speaker, stroke("M15.5 9.5l5 5M20.5 9.5l-5 5")];
+        return [
+            speaker,
+            dimmed(stroke("M15 9a4.2 4.2 0 0 1 0 6"), false),
+            dimmed(stroke("M18 6a8.5 8.5 0 0 1 0 12"), v < 0.5),
+        ];
+    }
+
+    // ---- Network ----
+    // Three concentric arcs centered at (12, 17.5) + a dot. Arcs light up by strength
+    function wifi(strength: real, connected: bool): var {
+        const s = strength > 1 ? strength / 100 : strength;   // accepts either 0..1 or 0..100
+        const lit = !connected ? 0 : s >= 0.67 ? 3 : s >= 0.34 ? 2 : 1;
+        const parts = [
+            dimmed(filled("M12 16.25a1.25 1.25 0 1 1 0 2.5a1.25 1.25 0 1 1 0-2.5z"), !connected),
+            dimmed(stroke("M9.17 14.67a4 4 0 0 1 5.66 0"), lit < 1),
+            dimmed(stroke("M6.34 11.84a8 8 0 0 1 11.32 0"), lit < 2),
+            dimmed(stroke("M3.51 9.01a12 12 0 0 1 16.98 0"), lit < 3),
+        ];
+        if (!connected) parts.push(stroke("M4 4l16 16"));
+        return parts;
+    }
+
+    // Wired: network diagram with one node on top and two below
+    function ethernet(): var {
+        return [
+            stroke("M9.5 3h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"),
+            stroke("M12 8v4M6 12h12M6 12v4M18 12v4"),
+            stroke("M3.5 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z"),
+            stroke("M15.5 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z"),
+        ];
+    }
+
+    // ---- Battery ----
+    // Outline + terminal + fill proportional to the charge. A bolt is overlaid while charging
+    function battery(pct: real, charging: bool, fillColor: color, boltColor: color): var {
+        const w = Math.max(0.6, 13 * Math.max(0, Math.min(100, pct)) / 100);
+        const parts = [
+            stroke("M4 7h13a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"),
+            stroke("M22 10.5v3"),
+            { d: `M4 9h${w.toFixed(2)}v6h-${w.toFixed(2)}z`, fill: true, color: fillColor },
+        ];
+        if (charging)
+            parts.push({ d: "M11.2 8 8.2 12.4h2.6L9.8 16l3-4.4h-2.6z", fill: true, color: boltColor });
+        return parts;
+    }
+
+    // ---- Media ----
+    // A triangle's centroid looks shifted left, so place it slightly left of its bounding box to look centered
+    function play(): var { return [filled("M7.5 5.5v13a.8.8 0 0 0 1.2.7l10.4-6.5a.8.8 0 0 0 0-1.4L8.7 4.8a.8.8 0 0 0-1.2.7z")]; }
+    function pause(): var { return [filled("M7 5h3v14H7zM14 5h3v14h-3z")]; }
+}
