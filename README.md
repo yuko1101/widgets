@@ -4,9 +4,19 @@ A collection of Wayland widgets built with [Quickshell](https://quickshell.org/)
 
 **Compositor-agnostic.** It does not use any compositor-specific IPC (niri, Hyprland, sway, …) and relies only on generic Wayland protocols and D-Bus services.
 
+![Bar (default: borderless)](docs/screenshots/bar.png)
+
 ## Bar
 
 The default style is a macOS-like borderless bar: it sits flush against the top edge of the screen, with a soft shadow behind the text. A single setting switches it to a glassy style with translucent floating "islands".
+
+Islands style (`islands: true`):
+
+![Islands style](docs/screenshots/bar-islands.png)
+
+A close-up of the system area on the right: tray, CPU, RAM, network, volume and battery. CPU, RAM and volume show their level as a thin vertical bar next to the icon, and hovering swaps the icon for the number.
+
+![Right side close-up](docs/screenshots/bar-right.png)
 
 | Module | Source | Interaction |
 |---|---|---|
@@ -104,6 +114,7 @@ To add an icon, add a function to `Icons.qml` and use it as `Icon { parts: Icons
 
 ```
 shell.qml            Entry point (creates one Bar per monitor)
+docs/screenshots/    Screenshots for this README
 bar/
   Bar.qml            Layout, layer-shell setup, blur region
   modules/           Bar modules

@@ -1,0 +1,93 @@
+# AGENTS.md
+
+Guide for AI agents working in this repository. The human-facing overview is in [README.md](README.md).
+
+## Project overview
+
+- A collection of Wayland widgets built with [Quickshell](https://quickshell.org/) (QML / Qt 6). Currently only a status bar.
+- The Quickshell version is pinned by the flake's devShell (currently 0.3.1).
+- Code comments and documentation are written in English.
+
+## Core principles
+
+- **Compositor-agnostic.** Do not use compositor-specific IPC modules (`Quickshell.Hyprland`, `Quickshell.I3`, …). The author uses niri, but niri-only features are out of scope too.
+  - Allowed: generic Wayland protocols (`ext-workspace-v1` → `Quickshell.WindowManager`, `wlr-foreign-toplevel` → `ToplevelManager`, `wlr-layer-shell`, `ext-background-effect-v1`) and D-Bus / system services (PipeWire, UPower, NetworkManager, MPRIS, StatusNotifierItem, `/proc`).
+  - When a service or protocol is missing, set the module to `visible: false`. Never error out.
+- **Keep visual values in [config/Theme.qml](config/Theme.qml).** Do not hard-code colors, sizes, fonts or animation durations in modules.
+- **No Nerd Font glyphs for icons.** Draw SVG paths from [config/Icons.qml](config/Icons.qml) with [components/Icon.qml](components/Icon.qml) (see below).
+- **Visual details matter, especially pixel-exact centering.** Always verify changes with a screenshot.
+
+## Layout
+
+```
+shell.qml          Entry point. Creates one Bar per screen via Variants
+bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow layer
+bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, Resources, Network, Volume, Battery)
+components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Label
+config/            Singletons: Theme, Icons
+services/          Singletons: SysStats (CPU / memory usage from /proc)
+docs/screenshots/  Images for the README
+```
+
+Imports use Quickshell's root module `qs` (`import qs.config`, `import qs.components`, `import qs.services`, `import qs.bar.modules`).
+
+## Running and verifying
+
+```bash
+# Run (hot-reloads when files are saved)
+nix develop -c quickshell -p .
+
+# Check for load errors (exits after a few seconds)
+timeout 6 nix develop -c quickshell -p . 2>&1 | grep -vE 'INFO|portal'
+```
+
+- Loading succeeded if `Configuration Loaded` appears with no ERROR / WARN lines. portal-related WARNs can be ignored.
+- There is no test suite. **After every change, check that it loads and verify it with a screenshot.**
+- The author may already be running another bar (noctalia); this bar then appears below it. Never kill an instance the user is running.
+
+### Screenshots
+
+grim and imagemagick are not installed system-wide; use them through `nix shell`. Keep temporary files outside the repository (in a scratch directory).
+
+```bash
+nix shell nixpkgs#grim nixpkgs#imagemagick -c sh -c '
+  grim /tmp/x/full.png
+  magick /tmp/x/full.png -crop 1920x44+0+36 +repage /tmp/x/bar.png                         # whole bar
+  magick /tmp/x/full.png -crop 80x36+1590+40 +repage -filter point -resize 800% /tmp/x/zoom.png  # zoom
+'
+```
+
+- The author's screen is 1920x1080 at **scale 1.25** (logical 1536x864). Fractional logical coordinates easily become half pixels physically (see pitfalls).
+- Do not judge alignment by eye alone; measure bounding boxes with `magick ... -format "%@" info:`.
+- To capture a different configuration (e.g. `islands: true`), do not edit the working tree. Copy the tracked files to a scratch directory with `git ls-files`, edit the copy, and run that — otherwise the user's running instance hot-reloads the change.
+
+## Icons
+
+- Each function in [config/Icons.qml](config/Icons.qml) returns an array of parts: `{ d, fill?, dim?, color?, width? }`
+  - `d`: SVG path, `fill`: fill instead of stroke, `dim`: draw with `Theme.textFaint`, `color`: color override, `width`: stroke width override (24-grid units).
+- Design rules: **24x24 grid, stroke width 2, round caps and joins, shape centered on (12, 12).**
+- Express state continuously, e.g. the battery fill width by charge, the number of lit Wi-Fi arcs, the opacity of the volume waves.
+- Always check legibility at the real display size (roughly 12–16px) with a zoomed screenshot. Thin details can use `width: 1.5` to keep gaps open.
+- Do not copy paths from external icon sets (licensing). Draw them yourself.
+
+## QML / Quickshell pitfalls (learned the hard way)
+
+- **Property names starting with `on` do not work.** Names like `onAccent` are parsed as signal handlers and fail with `Cannot assign a value to a signal`. `hover` / `pressed` also collide with existing properties; use names like `hoverColor` / `pressedColor`.
+- **Do not give a module file the same name as a singleton.** A `bar/modules/SysStats.qml` would win through the directory's implicit import and refer to itself instead of `qs.services.SysStats` (hence the name `Resources.qml`).
+- **`DesktopEntries` loads asynchronously after startup.** Calling `heuristicLookup()` once at startup returns null. Reference `DesktopEntries.applications.values` inside the binding so it re-evaluates when the list updates.
+- **`ext-workspace` `coordinates` is an array** (e.g. `[0, 2]`). Sort workspaces lexicographically before displaying them.
+- **Beware of fractional pixels.** At scale 1.25, 10 logical px is 12.5 physical px. If a texture layer (`layer.enabled` + a `MultiEffect` shadow) is offset by half a pixel, every icon and text inside it blurs. Never offset the layer itself; put margins on child anchors, and round right-aligned widths up with `Math.ceil`.
+- Convert `QList<T*>` properties with `Array.from(...)` before using `filter` / `sort`.
+- `Networking.devices`, `wifiDevice.networks`, `Mpris.players`, `SystemTray.items` and similar are models; read arrays from `.values`.
+- PipeWire nodes must be tracked with `PwObjectTracker { objects: [sink] }`, or `audio.volume` and friends are unavailable.
+
+## Shell environment
+
+- The agent shell is zsh. Unquoted globs such as `grep --include=*.qml` fail with `no matches found`; quote them (`--include='*.qml'`). Word splitting also differs from bash, so pass file lists through `xargs`.
+- `python3` and `jq` are not installed. Use them via `nix shell nixpkgs#jq -c ...` if needed.
+
+## Git
+
+- Commit only when the user asks.
+- Commit messages are in English with an imperative subject line.
+- License: MIT (yuko1101).
