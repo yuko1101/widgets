@@ -93,6 +93,13 @@ Singleton {
     function check(): var { return [stroke("M5.5 12.5l4.5 4.5 8.5-10")]; }
     function arrowDown(): var { return [stroke("M12 4v15.5M5.5 13l6.5 6.5 6.5-6.5")]; }
     // Bolt (charging). Bounding box x 5.5..18.5 / y 2..22, centered on (12, 12)
+    // Pushpin (pinning). Head + needle. Bounding box x 7..17 / y 3..21, centered on (12, 12)
+    function pin(): var {
+        return [
+            stroke("M9.5 3h5l-.8 5.5L17 12H7l3.3-3.5z"),
+            stroke("M12 12v9"),
+        ];
+    }
     function bolt(): var { return [filled("M13.5 2 5.5 13.5h6L10.5 22l8-11.5h-6z")]; }
     function arrowUp(): var { return [stroke("M12 20V4.5M5.5 11l6.5-6.5 6.5 6.5")]; }
 }

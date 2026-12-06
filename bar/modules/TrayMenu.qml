@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.config
 import qs.components
+import qs.services
 
 // Tray icon context menu (DBusMenu rendered with a custom design)
 //
@@ -25,6 +26,16 @@ PanelWindow {
     required property var menuHandle     // SystemTrayItem.menu
     required property Item anchorItem
     required property var ownerWindow    // PanelWindow of the bar that shows the menu
+    property var trayItem: null          // SystemTrayItem (used to toggle pinning)
+
+    // Show a "Pin" row at the end of the top-level menu. For keyboard selection it is treated as the index right after the entries (pinIndex)
+    readonly property bool showPinRow: trayItem !== null && stack.length <= 1
+    readonly property int pinIndex: currentEntries.length
+    readonly property bool pinned: trayItem ? TrayPins.pinned.includes(TrayPins.keyOf(trayItem)) : false
+    function togglePin() {
+        TrayPins.toggle(trayItem);
+        close();
+    }
 
     readonly property int gap: 6         // Distance from the bar's bottom edge to the panel
     readonly property int screenMargin: 8
@@ -101,11 +112,12 @@ PanelWindow {
 
     // ---- Keyboard ----
     function selectable(i: int): bool {
+        if (showPinRow && i === pinIndex) return true;
         const e = currentEntries[i];
         return !!e && !e.isSeparator && e.enabled;
     }
     function moveSelection(step: int) {
-        const n = currentEntries.length;
+        const n = currentEntries.length + (showPinRow ? 1 : 0);
         if (n === 0) return;
         let i = currentIndex;
         for (let k = 0; k < n; k++) {
@@ -169,7 +181,9 @@ PanelWindow {
             case Qt.Key_Return:
             case Qt.Key_Enter:
             case Qt.Key_Space:
-                root.activate(root.currentEntries[root.currentIndex]); break;
+                if (root.showPinRow && root.currentIndex === root.pinIndex) root.togglePin();
+                else root.activate(root.currentEntries[root.currentIndex]);
+                break;
             case Qt.Key_Right: {
                 const cur = root.currentEntries[root.currentIndex];
                 if (cur?.hasChildren) root.activate(cur);
@@ -323,6 +337,32 @@ PanelWindow {
                         }
                     }
                 }
+            }
+
+            // ---- Pin toggle (top-level menu only) ----
+            Rectangle {
+                visible: root.showPinRow && root.currentEntries.length > 0
+                Layout.fillWidth: true
+                Layout.leftMargin: 8
+                Layout.rightMargin: 8
+                Layout.topMargin: 4
+                Layout.bottomMargin: 4
+                implicitHeight: 1
+                color: Theme.border
+            }
+            MenuRow {
+                visible: root.showPinRow
+                Layout.fillWidth: true
+                reserveSlots: false
+                leading: Icon {
+                    parts: Icons.pin()
+                    size: 14
+                    color: root.pinned ? Theme.accent : Theme.textDim
+                }
+                label: root.pinned ? "Unpin" : "Pin"
+                highlighted: root.currentIndex === root.pinIndex
+                onHoveredChanged: if (hovered) root.currentIndex = root.pinIndex
+                onActivated: root.togglePin()
             }
         }
     }

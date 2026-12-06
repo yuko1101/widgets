@@ -25,7 +25,7 @@ bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow
 bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, Volume, Battery)
 components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu)
 config/            Singletons: Theme, Icons
-services/          Singletons: SysStats (CPU / memory usage), NetStats (network speed)
+services/          Singletons: SysStats (CPU / memory usage), NetStats (network speed), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`)
 docs/screenshots/  Images for the README
 ```
 
@@ -76,6 +76,8 @@ nix shell nixpkgs#wlrctl nixpkgs#wtype nixpkgs#grim -c sh -c '
 - Coordinates are **logical** (physical px ÷ 1.25).
 - `wtype` keys go to whichever surface has keyboard focus. If focus is not where you expect, they land in the user's app, so never send keys with side effects such as `Return`.
 - A test copy appears as a second bar below the user's. Interact with that one to avoid touching the user's instance.
+- **Use `ydotool` to test dragging.** `wlrctl` can only click (it cannot hold a button). The user has write access to `/dev/uinput`, so start `ydotoold --socket-path=<scratch>/ydo.sock &`, then `YDOTOOL_SOCKET=... ydotool click 0x40` (left down) → repeated `ydotool mousemove -x -8 -y 0` → `ydotool click 0x80` (left up). Position the pointer first with `wlrctl pointer move`.
+- A test copy lives at a different config path, so `Quickshell.statePath()` points elsewhere too (pins and other state are not shared with the user's instance).
 
 ## Icons
 
@@ -98,6 +100,7 @@ nix shell nixpkgs#wlrctl nixpkgs#wtype nixpkgs#grim -c sh -c '
 - PipeWire nodes must be tracked with `PwObjectTracker { objects: [sink] }`, or `audio.volume` and friends are unavailable.
 - **Do not use xdg_popup grabs (`PopupWindow.grabFocus`) for popups.** During a grab the mouse press goes to the popup (to dismiss it), so another bar button cannot reopen a menu in one click; a grabbing popup opened from that click is dismissed by the compositor immediately, and Quickshell's `visible` stays true, leaving state out of sync. Draw menus on a transparent overlay layer below the bar (all edges anchored + `ExclusionMode.Normal` + `WlrLayer.Overlay`) and catch outside clicks with the overlay's MouseArea ([bar/modules/TrayMenu.qml](bar/modules/TrayMenu.qml)).
 - **`PopupAnchor.margins` shrinks the anchor rectangle**; it is not a margin that pushes the popup away.
+- **Hot reload of a running instance can be partial.** After several files were rewritten in quick succession, some changes were not applied even though the log said `Configuration Loaded`. If behavior looks wrong, `touch shell.qml` to force a full reload before investigating.
 
 ## Shell environment
 

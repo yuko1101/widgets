@@ -24,7 +24,7 @@ A close-up of the system area on the right: tray, CPU, RAM, network speed, Wi-Fi
 | Focused window | `wlr-foreign-toplevel-management` + `.desktop` entries | — |
 | Clock | — | Click to toggle seconds |
 | Media | MPRIS | Click: play/pause, right-click: next, middle-click: previous, scroll: previous/next |
-| Tray | StatusNotifierItem | Left-click: activate, middle-click: secondary action, right-click: menu |
+| Tray | StatusNotifierItem | Left-click: activate, middle-click: secondary action, right-click: menu. Pinned items are always shown; the rest hide behind "‹". Drag & drop to reorder (dropping across the divider pins / unpins). Pinning is also available at the bottom of each menu |
 | CPU / RAM | `/proc/stat`, `/proc/meminfo` | Hover to show usage, click to toggle detailed labels |
 | Network speed | `/proc/net/dev` (physical NICs only, to avoid double-counting VPN tunnels) | Hover to show values, click to keep them shown |
 | Network | NetworkManager | Click to show the SSID / interface name |
@@ -126,6 +126,7 @@ config/
 services/
   SysStats.qml       CPU / memory usage (singleton)
   NetStats.qml       Download / upload speed (singleton)
+  TrayPins.qml       Tray pin state and order (singleton; saved to ~/.local/state/quickshell/by-shell/<id>/tray.json)
 ```
 
 ## License

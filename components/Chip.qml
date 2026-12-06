@@ -3,6 +3,9 @@ import QtQuick.Layouts
 import qs.config
 
 // Clickable chip that lights up on hover
+//
+// draggable: true detects left-button drags and emits dragStarted / dragMoved / dragFinished
+// (positions are in window coordinates). clicked is not emitted after a drag
 Item {
     id: root
 
@@ -12,11 +15,16 @@ Item {
     property bool interactive: true
     property bool highlighted: false
     property bool opensMenu: false   // Whether clicking opens a menu (used for click handling while a menu is open)
+    property bool draggable: false
     property color highlightColor: Theme.accentSoft
     readonly property bool hovered: mouse.containsMouse
+    readonly property bool dragging: mouse.dragging
 
     signal clicked(var mouse)
     signal wheel(var wheel)
+    signal dragStarted(point windowPos)
+    signal dragMoved(point windowPos)
+    signal dragFinished()
 
     // Round fractional text widths up so following items don't land on half pixels
     implicitWidth: Math.ceil(layout.implicitWidth) + padding * 2
@@ -25,8 +33,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radius - Theme.islandPadding + 2
-        color: mouse.pressed ? Theme.pressedColor
-             : root.hovered && root.interactive ? Theme.hoverColor
+        color: mouse.pressed && !mouse.dragging ? Theme.pressedColor
+             : root.hovered && root.interactive && !mouse.dragging ? Theme.hoverColor
              : root.highlighted ? root.highlightColor
              : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
@@ -40,12 +48,45 @@ Item {
 
     MouseArea {
         id: mouse
+
+        property point pressPos
+        property bool dragging: false
+        readonly property real dragThreshold: 6
+
         anchors.fill: parent
         hoverEnabled: true
         enabled: root.interactive
+        preventStealing: root.draggable
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-        cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: m => root.clicked(m)
+        cursorShape: dragging ? Qt.ClosedHandCursor
+                   : root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
+
+        onPressed: m => {
+            pressPos = Qt.point(m.x, m.y);
+            dragging = false;
+        }
+        onPositionChanged: m => {
+            if (!root.draggable || !(m.buttons & Qt.LeftButton)) return;
+            const p = mapToItem(null, m.x, m.y);
+            if (!dragging && Math.hypot(m.x - pressPos.x, m.y - pressPos.y) > dragThreshold) {
+                dragging = true;
+                root.dragStarted(p);
+            }
+            if (dragging) root.dragMoved(p);
+        }
+        onReleased: {
+            if (dragging) root.dragFinished();
+        }
+        onCanceled: {
+            if (dragging) {
+                dragging = false;
+                root.dragFinished();
+            }
+        }
+        onClicked: m => {
+            if (!dragging) root.clicked(m);
+            dragging = false;
+        }
         onWheel: w => root.wheel(w)
     }
 }
