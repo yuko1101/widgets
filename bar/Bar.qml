@@ -30,7 +30,9 @@ PanelWindow {
     }
 
     Item {
+        id: content
         anchors.fill: parent
+
         // Put the side margins on each island, not on the layer.
         // Offsetting the layer itself by the margin puts it on half physical pixels at scales like 1.25 (10px → 12.5px),
         // which interpolates the whole shadowed texture and blurs icons and text
@@ -81,5 +83,38 @@ PanelWindow {
             Volume {}
             Battery {}
         }
+    }
+
+    // ---- Clicks while a menu is open ----
+    // Like a regular menu, a click outside it only closes the menu and does not trigger the item underneath.
+    // (The overlay that catches clicks outside a menu only covers the area below the bar, so this shield catches clicks on the bar)
+    // Exception: right-clicks on menu icons pass through,
+    //       toggling the same icon's menu (= closing it) or switching straight to another icon's menu
+    MouseArea {
+        anchors.fill: parent
+        z: 100
+        enabled: Popups.active !== null
+        acceptedButtons: Qt.AllButtons
+
+        onPressed: mouse => {
+            if (mouse.button === Qt.RightButton && bar.menuOpenerAt(mouse.x, mouse.y))
+                mouse.accepted = false;   // Pass it to the icon below
+        }
+        // Closing on press disables the shield and can leak the release to the item below, so close on release
+        onReleased: Popups.active?.close()
+    }
+
+    // Find the menu-opening icon (a Chip with opensMenu: true) at (x, y)
+    function menuOpenerAt(x: real, y: real): Item {
+        let item = content;
+        let p = Qt.point(x, y);
+        while (item) {
+            if (item.opensMenu === true) return item;
+            const child = item.childAt(p.x, p.y);
+            if (!child) return null;
+            p = item.mapToItem(child, p.x, p.y);
+            item = child;
+        }
+        return null;
     }
 }

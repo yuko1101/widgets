@@ -11,6 +11,7 @@ Item {
     property real padding: 9
     property bool interactive: true
     property bool highlighted: false
+    property bool opensMenu: false   // Whether clicking opens a menu (used for click handling while a menu is open)
     property color highlightColor: Theme.accentSoft
     readonly property bool hovered: mouse.containsMouse
 

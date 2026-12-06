@@ -22,6 +22,7 @@ RowLayout {
             id: item
             required property SystemTrayItem modelData
             padding: 5
+            opensMenu: true
 
             onClicked: m => {
                 if (m.button === Qt.LeftButton && !modelData.onlyMenu) modelData.activate();
