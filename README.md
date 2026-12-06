@@ -1,0 +1,120 @@
+# widgets
+
+A collection of Wayland widgets built with [Quickshell](https://quickshell.org/). For now it is just a status bar, with more widgets planned.
+
+**Compositor-agnostic.** It does not use any compositor-specific IPC (niri, Hyprland, sway, …) and relies only on generic Wayland protocols and D-Bus services.
+
+## Bar
+
+The default style is a macOS-like borderless bar: it sits flush against the top edge of the screen, with a soft shadow behind the text. A single setting switches it to a glassy style with translucent floating "islands".
+
+| Module | Source | Interaction |
+|---|---|---|
+| Workspaces | `ext-workspace-v1` | Click to switch, scroll for previous/next |
+| Focused window | `wlr-foreign-toplevel-management` + `.desktop` entries | — |
+| Clock | — | Click to toggle seconds |
+| Media | MPRIS | Click: play/pause, right-click: next, middle-click: previous, scroll: previous/next |
+| Tray | StatusNotifierItem | Left-click: activate, middle-click: secondary action, right-click: menu |
+| CPU / RAM | `/proc/stat`, `/proc/meminfo` | Hover to show usage, click to toggle detailed labels |
+| Network | NetworkManager | Click to show the SSID / interface name |
+| Volume | PipeWire | Hover to show the level, scroll for ±5%, click to mute |
+| Battery | UPower | — |
+
+- A module hides itself when its protocol or service is unavailable — e.g. a compositor without ext-workspace, a system without NetworkManager, or a desktop without a battery.
+- One bar is shown per monitor.
+- Icons are hand-drawn SVG paths rather than Nerd Font glyphs (see [Icons](#icons)).
+
+### Compositor support
+
+Workspaces need `ext-workspace-v1` and the focused window needs `wlr-foreign-toplevel-management`. Both are supported by niri (25.05+), sway, Hyprland, labwc and others. The islands style requests blur through `ext-background-effect-v1`; on compositors without it the islands are simply translucent.
+
+## Requirements
+
+- Quickshell 0.3 or later (for `Quickshell.WindowManager` and `Quickshell.Networking`)
+- Fonts (configurable in [config/Theme.qml](config/Theme.qml)):
+  - UI text: Noto Sans CJK JP
+  - Numbers / clock: Maple Mono NF CN
+- Optional services: PipeWire, NetworkManager, UPower, an MPRIS-capable player
+
+## Usage
+
+With Nix, the devShell provides Quickshell. With direnv it is enabled as soon as you `cd` into the directory.
+
+```bash
+nix develop -c quickshell -p .
+```
+
+If Quickshell is already installed, run it directly:
+
+```bash
+quickshell -p /path/to/widgets
+```
+
+For everyday use, symlink the directory into `~/.config/quickshell/` so it can be started by name:
+
+```bash
+ln -s "$PWD" ~/.config/quickshell/widgets
+```
+
+```bash
+quickshell -c widgets
+```
+
+Quickshell reloads automatically when you save a file while it is running.
+
+## Customization
+
+All visual settings live in [config/Theme.qml](config/Theme.qml).
+
+| Property | Description |
+|---|---|
+| `islands` | `false`: borderless (macOS-like) / `true`: translucent islands with blur |
+| `barHeight`, `outerGap`, `edgePadding` | Bar height and margins |
+| `surface` | Island background color; the 4th component is the opacity |
+| `accent`, `good`, `warn`, `danger` | Accent and status colors |
+| `fontFamily`, `monoFamily` | Fonts |
+| `textShadow`, `shadowOpacity` | Text shadow used by the borderless style |
+
+Module order and which modules are shown are set in [bar/Bar.qml](bar/Bar.qml).
+
+## Icons
+
+Icons are defined as SVG paths in [config/Icons.qml](config/Icons.qml) and rendered with `QtQuick.Shapes` by [components/Icon.qml](components/Icon.qml).
+
+- They are drawn on a 24×24 grid with a stroke width of 2 and round caps. Each shape is centered on (12, 12), so icons never drift off-center the way font glyphs can.
+- Each function returns an array of "parts":
+
+  ```js
+  { d: "M…", fill: true, dim: false, color: "#fff", width: 1.5 }
+  ```
+
+  | Key | Meaning |
+  |---|---|
+  | `d` | SVG path |
+  | `fill` | Fill the shape (stroked when omitted) |
+  | `dim` | Draw in the faint color |
+  | `color` | Override the color |
+  | `width` | Override the stroke width (in 24-grid units) |
+
+- Icons change continuously with state: battery fill width follows the charge, Wi-Fi lights up arcs by signal strength and volume fades its sound waves.
+
+To add an icon, add a function to `Icons.qml` and use it as `Icon { parts: Icons.foo() }`.
+
+## Directory layout
+
+```
+shell.qml            Entry point (creates one Bar per monitor)
+bar/
+  Bar.qml            Layout, layer-shell setup, blur region
+  modules/           Bar modules
+components/          Shared components (Island, Chip, Icon, ValueIcon, LevelBar, Label)
+config/
+  Theme.qml          Visual settings (singleton)
+  Icons.qml          SVG icon definitions (singleton)
+services/
+  SysStats.qml       CPU / memory usage (singleton)
+```
+
+## License
+
+[MIT](LICENSE) © yuko1101
