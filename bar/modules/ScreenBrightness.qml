@@ -17,7 +17,7 @@ Chip {
     spacing: 1
 
     onWheel: w => {
-        const step = w.angleDelta.y > 0 ? 0.05 : -0.05;
+        const step = w.angleDelta.y > 0 ? -0.05 : 0.05;   // Reversed direction: angleDelta.y > 0 lowers, < 0 raises
         Brightness.set(Math.round((Brightness.value + step) * 20) / 20);
     }
 
