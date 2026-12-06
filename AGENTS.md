@@ -23,7 +23,7 @@ Guide for AI agents working in this repository. The human-facing overview is in 
 shell.qml          Entry point. Creates one Bar per screen via Variants
 bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow layer
 bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, Volume, Battery)
-components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Label
+components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu)
 config/            Singletons: Theme, Icons
 services/          Singletons: SysStats (CPU / memory usage), NetStats (network speed)
 docs/screenshots/  Images for the README
@@ -82,7 +82,7 @@ nix shell nixpkgs#wlrctl nixpkgs#wtype nixpkgs#grim -c sh -c '
 - Each function in [config/Icons.qml](config/Icons.qml) returns an array of parts: `{ d, fill?, dim?, color?, width? }`
   - `d`: SVG path, `fill`: fill instead of stroke, `dim`: draw with `Theme.textFaint`, `color`: color override, `width`: stroke width override (24-grid units).
 - Design rules: **24x24 grid, stroke width 2, round caps and joins, shape centered on (12, 12).**
-- Express state continuously, e.g. the battery fill width by charge, the number of lit Wi-Fi arcs, the opacity of the volume waves.
+- Express state continuously, e.g. the number of lit Wi-Fi arcs, the opacity of the volume waves.
 - Always check legibility at the real display size (roughly 12–16px) with a zoomed screenshot. Thin details can use `width: 1.5` to keep gaps open.
 - Do not copy paths from external icon sets (licensing). Draw them yourself.
 

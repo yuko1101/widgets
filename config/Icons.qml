@@ -82,20 +82,6 @@ Singleton {
         ];
     }
 
-    // ---- Battery ----
-    // Outline + terminal + fill proportional to the charge. A bolt is overlaid while charging
-    function battery(pct: real, charging: bool, fillColor: color, boltColor: color): var {
-        const w = Math.max(0.6, 13 * Math.max(0, Math.min(100, pct)) / 100);
-        const parts = [
-            stroke("M4 7h13a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"),
-            stroke("M22 10.5v3"),
-            { d: `M4 9h${w.toFixed(2)}v6h-${w.toFixed(2)}z`, fill: true, color: fillColor },
-        ];
-        if (charging)
-            parts.push({ d: "M11.2 8 8.2 12.4h2.6L9.8 16l3-4.4h-2.6z", fill: true, color: boltColor });
-        return parts;
-    }
-
     // ---- Media ----
     // A triangle's centroid looks shifted left, so place it slightly left of its bounding box to look centered
     function play(): var { return [filled("M7.5 5.5v13a.8.8 0 0 0 1.2.7l10.4-6.5a.8.8 0 0 0 0-1.4L8.7 4.8a.8.8 0 0 0-1.2.7z")]; }
@@ -106,5 +92,7 @@ Singleton {
     function chevronLeft(): var { return [stroke("M14.5 6l-6 6 6 6")]; }
     function check(): var { return [stroke("M5.5 12.5l4.5 4.5 8.5-10")]; }
     function arrowDown(): var { return [stroke("M12 4v15.5M5.5 13l6.5 6.5 6.5-6.5")]; }
+    // Bolt (charging). Bounding box x 5.5..18.5 / y 2..22, centered on (12, 12)
+    function bolt(): var { return [filled("M13.5 2 5.5 13.5h6L10.5 22l8-11.5h-6z")]; }
     function arrowUp(): var { return [stroke("M12 20V4.5M5.5 11l6.5-6.5 6.5 6.5")]; }
 }

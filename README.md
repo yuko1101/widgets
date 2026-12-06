@@ -29,7 +29,7 @@ A close-up of the system area on the right: tray, CPU, RAM, network, volume and 
 | Network speed | `/proc/net/dev` (physical NICs only, to avoid double-counting VPN tunnels) | Hover to show values, click to keep them shown |
 | Network | NetworkManager | Click to show the SSID / interface name |
 | Volume | PipeWire | Hover to show the level, scroll for ±5%, click to mute |
-| Battery | UPower | — |
+| Battery | UPower | Charge shown as a ring, with a bolt inside while on AC power |
 
 - A module hides itself when its protocol or service is unavailable — e.g. a compositor without ext-workspace, a system without NetworkManager, or a desktop without a battery.
 - One bar is shown per monitor.
@@ -107,7 +107,7 @@ Icons are defined as SVG paths in [config/Icons.qml](config/Icons.qml) and rende
   | `color` | Override the color |
   | `width` | Override the stroke width (in 24-grid units) |
 
-- Icons change continuously with state: battery fill width follows the charge, Wi-Fi lights up arcs by signal strength and volume fades its sound waves.
+- Icons change continuously with state: Wi-Fi lights up arcs by signal strength and volume fades its sound waves.
 
 To add an icon, add a function to `Icons.qml` and use it as `Icon { parts: Icons.foo() }`.
 
@@ -119,7 +119,7 @@ docs/screenshots/    Screenshots for this README
 bar/
   Bar.qml            Layout, layer-shell setup, blur region
   modules/           Bar modules
-components/          Shared components (Island, Chip, Icon, ValueIcon, LevelBar, Label)
+components/          Shared components (Island, Chip, Icon, ValueIcon, LevelBar, Ring, Label, Popups)
 config/
   Theme.qml          Visual settings (singleton)
   Icons.qml          SVG icon definitions (singleton)
