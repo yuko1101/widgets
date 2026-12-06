@@ -39,9 +39,17 @@ Rectangle {
         }
     }
 
+    // Which side to align the content to: Qt.AlignLeft / Qt.AlignHCenter / Qt.AlignRight
+    // When the content width changes (e.g. the window title), items at the aligned edge stay put.
+    // With center alignment the whole content slides sideways during the width animation
+    property int alignment: Qt.AlignHCenter
+
     RowLayout {
         id: layout
-        anchors.centerIn: parent
+        x: root.alignment === Qt.AlignLeft ? Theme.islandPadding
+         : root.alignment === Qt.AlignRight ? root.width - width - Theme.islandPadding
+         : Math.round((root.width - width) / 2)
+        anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.spacing
     }
 }

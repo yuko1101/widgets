@@ -51,6 +51,7 @@ PanelWindow {
         // ---- Left: workspaces / active window ----
         Island {
             id: leftIsland
+            alignment: Qt.AlignLeft
             anchors.left: parent.left
             anchors.leftMargin: Theme.edgePadding
             anchors.verticalCenter: parent.verticalCenter
@@ -73,6 +74,7 @@ PanelWindow {
         // ---- Right: tray / system ----
         Island {
             id: rightIsland
+            alignment: Qt.AlignRight
             anchors.right: parent.right
             anchors.rightMargin: Theme.edgePadding
             anchors.verticalCenter: parent.verticalCenter
