@@ -22,10 +22,10 @@ Guide for AI agents working in this repository. The human-facing overview is in 
 ```
 shell.qml          Entry point. Creates one Bar per screen via Variants
 bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow layer
-bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, Resources, Network, Volume, Battery)
+bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, Volume, Battery)
 components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Label
 config/            Singletons: Theme, Icons
-services/          Singletons: SysStats (CPU / memory usage from /proc)
+services/          Singletons: SysStats (CPU / memory usage), NetStats (network speed)
 docs/screenshots/  Images for the README
 ```
 

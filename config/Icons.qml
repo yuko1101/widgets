@@ -105,4 +105,6 @@ Singleton {
     function chevronRight(): var { return [stroke("M9.5 6l6 6-6 6")]; }
     function chevronLeft(): var { return [stroke("M14.5 6l-6 6 6 6")]; }
     function check(): var { return [stroke("M5.5 12.5l4.5 4.5 8.5-10")]; }
+    function arrowDown(): var { return [stroke("M12 4v15.5M5.5 13l6.5 6.5 6.5-6.5")]; }
+    function arrowUp(): var { return [stroke("M12 20V4.5M5.5 11l6.5-6.5 6.5 6.5")]; }
 }

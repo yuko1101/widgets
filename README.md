@@ -26,6 +26,7 @@ A close-up of the system area on the right: tray, CPU, RAM, network, volume and 
 | Media | MPRIS | Click: play/pause, right-click: next, middle-click: previous, scroll: previous/next |
 | Tray | StatusNotifierItem | Left-click: activate, middle-click: secondary action, right-click: menu |
 | CPU / RAM | `/proc/stat`, `/proc/meminfo` | Hover to show usage, click to toggle detailed labels |
+| Network speed | `/proc/net/dev` (physical NICs only, to avoid double-counting VPN tunnels) | — |
 | Network | NetworkManager | Click to show the SSID / interface name |
 | Volume | PipeWire | Hover to show the level, scroll for ±5%, click to mute |
 | Battery | UPower | — |
@@ -124,6 +125,7 @@ config/
   Icons.qml          SVG icon definitions (singleton)
 services/
   SysStats.qml       CPU / memory usage (singleton)
+  NetStats.qml       Download / upload speed (singleton)
 ```
 
 ## License
