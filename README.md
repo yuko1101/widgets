@@ -14,7 +14,7 @@ Islands style (`islands: true`):
 
 ![Islands style](docs/screenshots/bar-islands.png)
 
-A close-up of the system area on the right: tray, CPU, RAM, network, volume and battery. CPU, RAM and volume show their level as a thin vertical bar next to the icon, and hovering swaps the icon for the number.
+A close-up of the system area on the right: tray, CPU, RAM, network speed, Wi-Fi, volume and battery. CPU, RAM and volume show their level as a thin vertical bar next to the icon, and hovering swaps the icon for the number. Network speed shows only arrows until you hover or click it (shown expanded here). Battery shows its charge as a ring.
 
 ![Right side close-up](docs/screenshots/bar-right.png)
 
