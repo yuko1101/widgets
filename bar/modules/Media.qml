@@ -38,10 +38,37 @@ Chip {
         else if (w.angleDelta.y > 0 && player.canGoPrevious) player.previous();
     }
 
-    Icon {
-        parts: root.player?.isPlaying ? Icons.pause() : Icons.play()
-        color: Theme.accent
-        size: Theme.iconSize - 1
+    // While playing: a small live spectrum (needs cava); otherwise the play / pause icon
+    readonly property bool spectrumOn: visible && Cava.available && (player?.isPlaying ?? false)
+
+    property bool holdingCava: false
+    function syncCava() {
+        if (spectrumOn && !holdingCava) { Cava.acquire(); holdingCava = true; }
+        else if (!spectrumOn && holdingCava) { Cava.release(); holdingCava = false; }
+    }
+    onSpectrumOnChanged: syncCava()
+    Component.onCompleted: syncCava()
+    Component.onDestruction: if (holdingCava) Cava.release()
+
+    // Costs about 8% of one core while playing (measured): mostly Qt redrawing the bar on each
+    // cava frame. Drawing it in a separate small surface only saved ~1 point, so it stays here
+    Item {
+        implicitWidth: root.spectrumOn ? spectrum.implicitWidth : Theme.iconSize - 1
+        implicitHeight: Theme.iconSize - 1
+
+        Icon {
+            anchors.centerIn: parent
+            visible: !root.spectrumOn
+            parts: root.player?.isPlaying ? Icons.pause() : Icons.play()
+            color: Theme.accent
+            size: Theme.iconSize - 1
+        }
+        MiniSpectrum {
+            id: spectrum
+            anchors.centerIn: parent
+            visible: root.spectrumOn
+            count: 5
+        }
     }
     Label {
         text: root.label

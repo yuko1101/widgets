@@ -26,7 +26,7 @@ nix/hm-module.nix  Home Manager module (`programs.widgets`: package, systemd use
 bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow layer
 bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, ScreenBrightness, Volume, Battery, NotificationBell)
 notifications/     NotificationToasts (pass-through overlay window at the top right) and NotificationCenter (overlay panel like TrayMenu)
-media/             MediaPanel (overlay panel opened from the Media chip: blurred art background, accent from ColorQuantizer, cava visualizer, seek, controls, player switcher)
+media/             MediaPanel (overlay panel opened from the Media chip: blurred art background, accent from ColorQuantizer, cava visualizer, seek, controls, player switcher). The chip itself shows a MiniSpectrum while playing
 components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu), NotificationCard
 config/            Singletons: Theme, Icons
 services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, history, Do Not Disturb), Players (active MPRIS player), Cava (spectrum; ref-counted with acquire() / release())
@@ -130,6 +130,7 @@ dbus-run-session --config-file=/run/current-system/sw/share/dbus-1/session.conf 
 - **Hot reload of a running instance can be partial.** After several files were rewritten in quick succession, some changes were not applied even though the log said `Configuration Loaded`. If behavior looks wrong, `touch shell.qml` to force a full reload before investigating.
 - **ListView `add` transitions can be cut off by `displaced`.** An item pushed down while its add animation is running keeps its intermediate opacity / x. Animate those back to their final values in `displaced` as well.
 - **Use `ScriptModel { values: array }` for JS-array models whose items have state** (timers, animations). A plain array model recreates every delegate when the array is reassigned.
+- **Every visible change redraws the whole window.** A tiny animation in the bar (e.g. the mini spectrum at ~30 fps) costs ~8% of one core in quickshell even though cava itself uses ~1.4–2.7%. Sample on a timer rather than binding to 60 fps data, and avoid `Behavior` animations on per-frame values (they keep the window redrawing at the display refresh rate). Moving it to a separate small surface barely helped. Also, hidden items still evaluate bindings and run `Behavior` animations: guard data bindings and Behaviors with `visible` so hidden visualizers cost nothing.
 
 
 ## Nix packaging

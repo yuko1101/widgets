@@ -275,7 +275,9 @@ PanelWindow {
                     model: Cava.bars
                     delegate: Rectangle {
                         required property int index
-                        readonly property real level: Cava.values[index] ?? 0
+                        // Only follow the data while the panel is open: hidden items still evaluate bindings
+                        // and run animations, which would cost CPU on every cava frame
+                        readonly property real level: root.visible ? (Cava.values[index] ?? 0) : 0
                         x: index * (spectrum.barWidth + spectrum.gapWidth)
                         width: spectrum.barWidth
                         height: Math.max(3, level * spectrum.height)
@@ -283,7 +285,7 @@ PanelWindow {
                         radius: Math.min(width / 2, 2)
                         color: root.accent
                         opacity: 0.35 + 0.65 * level
-                        Behavior on height { NumberAnimation { duration: 70 } }
+                        Behavior on height { enabled: root.visible; NumberAnimation { duration: 70 } }
                     }
                 }
             }

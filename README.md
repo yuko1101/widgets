@@ -23,7 +23,7 @@ A close-up of the system area on the right: tray, CPU, RAM, network speed, Wi-Fi
 | Workspaces | `ext-workspace-v1` | Click to switch, scroll for previous/next |
 | Focused window | `wlr-foreign-toplevel-management` + `.desktop` entries | — |
 | Clock | — | Click to toggle seconds |
-| Media | MPRIS + cava | Click: open the media panel (album art, spectrum visualizer, seekable progress, shuffle / repeat, player switcher), middle-click: play/pause, right-click: next, scroll: previous/next |
+| Media | MPRIS + cava | Shows a small live spectrum while playing. Click: open the media panel (album art, spectrum visualizer, seekable progress, shuffle / repeat, player switcher), middle-click: play/pause, right-click: next, scroll: previous/next |
 | Tray | StatusNotifierItem | Left-click: activate, middle-click: secondary action, right-click: menu. Pinned items are always shown; the rest hide behind "‹". Drag & drop to reorder (dropping across the divider pins / unpins). Pinning is also available at the bottom of each menu |
 | CPU / RAM / temperature | `/proc/stat`, `/proc/meminfo`, hwmon (coretemp, k10temp, …) | Hover to show values, click to toggle detailed labels |
 | Network speed | `/proc/net/dev` (physical NICs only, to avoid double-counting VPN tunnels) | Hover to show values, click to keep them shown |
@@ -167,7 +167,7 @@ services/
   TrayPins.qml       Tray pin state and order (singleton; saved to ~/.local/state/quickshell/by-shell/widgets/tray.json)
   Notifs.qml         Notification daemon, history and Do Not Disturb (singleton; DND saved to notifications.json)
   Players.qml        MPRIS player selection (singleton)
-  Cava.qml           Spectrum data from cava, only running while a visualizer is shown (singleton)
+  Cava.qml           Spectrum data from cava, one shared process at 60 fps, running only while a visualizer is shown; the bar samples it at 30 Hz (singleton)
 ```
 
 ## License
