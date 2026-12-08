@@ -118,6 +118,20 @@ Singleton {
         ];
     }
 
+    // Bell (notifications): body + clapper. Bounding box y 3.5..21, centered roughly on (12, 12)
+    function bell(): var {
+        return [
+            stroke("M6 15V9.5a6 6 0 0 1 12 0V15l1.5 1.5h-15z"),
+            stroke("M10 19a2 2 0 0 0 4 0"),
+        ];
+    }
+    // Bell with a slash (Do Not Disturb)
+    function bellOff(): var {
+        return bell().concat([stroke("M4 3.5l16 17")]);
+    }
+    // Close (×)
+    function close(): var { return [stroke("M6.5 6.5l11 11M17.5 6.5l-11 11")]; }
+
     // Pushpin (pinning). Head + needle. Bounding box x 7..17 / y 3..21, centered on (12, 12)
     function pin(): var {
         return [

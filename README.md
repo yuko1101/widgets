@@ -31,9 +31,11 @@ A close-up of the system area on the right: tray, CPU, RAM, network speed, Wi-Fi
 | Screen brightness | `/sys/class/backlight` + logind `SetBrightness` (no root needed) | Hover to show the level, scroll for ±5% |
 | Volume | PipeWire | Hover to show the level, scroll for ±5%, click to mute |
 | Battery | UPower | Charge shown as a ring, with a bolt inside while on AC power |
+| Notifications | `org.freedesktop.Notifications` (built-in daemon) | Toasts at the top right (critical ones stay until closed; hovering pauses them). Bell: click to open the notification center (history, Do Not Disturb, Clear all), right-click to toggle Do Not Disturb |
 
 - A module hides itself when its protocol or service is unavailable — e.g. a compositor without ext-workspace, a system without NetworkManager, or a desktop without a battery.
 - One bar is shown per monitor.
+- The bar includes its own notification daemon. Only one daemon can own `org.freedesktop.Notifications`, so stop any other one (mako, dunst, another shell, …) to use it; until then the bell stays empty, and it takes over automatically once the name is free.
 - Icons are hand-drawn SVG paths rather than Nerd Font glyphs (see [Icons](#icons)).
 
 ### Compositor support
@@ -152,7 +154,8 @@ docs/screenshots/    Screenshots for this README
 bar/
   Bar.qml            Layout, layer-shell setup, blur region
   modules/           Bar modules
-components/          Shared components (Island, Chip, Icon, ValueIcon, LevelBar, Ring, Label, Popups)
+components/          Shared components (Island, Chip, Icon, ValueIcon, LevelBar, Ring, Label, Popups, NotificationCard)
+notifications/       Notification toasts and the notification center
 config/
   Theme.qml          Visual settings (singleton)
   Icons.qml          SVG icon definitions (singleton)
@@ -161,6 +164,7 @@ services/
   NetStats.qml       Download / upload speed (singleton)
   Brightness.qml     Screen brightness, read and set (singleton)
   TrayPins.qml       Tray pin state and order (singleton; saved to ~/.local/state/quickshell/by-shell/widgets/tray.json)
+  Notifs.qml         Notification daemon, history and Do Not Disturb (singleton; DND saved to notifications.json)
 ```
 
 ## License

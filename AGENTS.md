@@ -24,10 +24,11 @@ shell.qml          Entry point. Creates one Bar per screen via Variants. Fixes `
 flake.nix          devShell, `packages.widgets` (wrapper running Quickshell with the QML from the store), `homeManagerModules.default`
 nix/hm-module.nix  Home Manager module (`programs.widgets`: package, systemd user service, `fonts.text` / `fonts.mono` = name + package). It wraps the package to export WIDGETS_FONT_FAMILY / WIDGETS_MONO_FONT_FAMILY, which config/Theme.qml reads
 bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow layer
-bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, ScreenBrightness, Volume, Battery)
-components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu)
+bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, ScreenBrightness, Volume, Battery, NotificationBell)
+notifications/     NotificationToasts (pass-through overlay window at the top right) and NotificationCenter (overlay panel like TrayMenu)
+components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu), NotificationCard
 config/            Singletons: Theme, Icons
-services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`)
+services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, history, Do Not Disturb)
 docs/screenshots/  Images for the README
 ```
 
@@ -81,6 +82,23 @@ nix shell nixpkgs#wlrctl nixpkgs#wtype nixpkgs#grim -c sh -c '
 - **Use `ydotool` to test dragging.** `wlrctl` can only click (it cannot hold a button). The user has write access to `/dev/uinput`, so start `ydotoold --socket-path=<scratch>/ydo.sock &`, then `YDOTOOL_SOCKET=... ydotool click 0x40` (left down) → repeated `ydotool mousemove -x -8 -y 0` → `ydotool click 0x80` (left up). Position the pointer first with `wlrctl pointer move`.
 - `shell.qml` fixes `//@ pragma ShellId widgets`, so a test copy shares `Quickshell.statePath()` (tray pins, …) with the user's instance. To isolate a test copy's state, change the ShellId (or point `TrayPins` at a scratch file) in the copy.
 
+
+### Testing notifications
+
+The author's other shell already owns `org.freedesktop.Notifications`, so test the daemon in a private session bus. Start quickshell *inside* it and kill it at the end: when the bus goes away, quickshell keeps running (reparented) and leaves an extra bar on screen.
+
+```bash
+dbus-run-session --config-file=/run/current-system/sw/share/dbus-1/session.conf -- sh -c '
+  quickshell -p . & Q=$!; sleep 5
+  notify-send -a Chat -A open=Open "Alice" "Lunch at <b>12:30</b>?"   # from nixpkgs#libnotify
+  notify-send -u critical "Battery low" "5% remaining"
+  sleep 2; grim /tmp/x/toasts.png
+  kill $Q
+'
+```
+
+- Do Not Disturb is persisted in the user's real state dir (`by-shell/widgets/notifications.json`); restore it if a test leaves it on.
+- `notify-send -i <name>` also sends the icon as `image://icon/<name>`; resolve theme names with `Quickshell.iconPath(name, true)` (returns `""` when missing) instead of loading the URL directly.
 ## Icons
 
 - Each function in [config/Icons.qml](config/Icons.qml) returns an array of parts: `{ d, fill?, dim?, color?, width? }`
@@ -103,11 +121,13 @@ nix shell nixpkgs#wlrctl nixpkgs#wtype nixpkgs#grim -c sh -c '
 - **Do not use xdg_popup grabs (`PopupWindow.grabFocus`) for popups.** During a grab the mouse press goes to the popup (to dismiss it), so another bar button cannot reopen a menu in one click; a grabbing popup opened from that click is dismissed by the compositor immediately, and Quickshell's `visible` stays true, leaving state out of sync. Draw menus on a transparent overlay layer below the bar (all edges anchored + `ExclusionMode.Normal` + `WlrLayer.Overlay`) and catch outside clicks with the overlay's MouseArea ([bar/modules/TrayMenu.qml](bar/modules/TrayMenu.qml)).
 - **`PopupAnchor.margins` shrinks the anchor rectangle**; it is not a margin that pushes the popup away.
 - **Hot reload of a running instance can be partial.** After several files were rewritten in quick succession, some changes were not applied even though the log said `Configuration Loaded`. If behavior looks wrong, `touch shell.qml` to force a full reload before investigating.
+- **ListView `add` transitions can be cut off by `displaced`.** An item pushed down while its add animation is running keeps its intermediate opacity / x. Animate those back to their final values in `displaced` as well.
+- **Use `ScriptModel { values: array }` for JS-array models whose items have state** (timers, animations). A plain array model recreates every delegate when the array is reassigned.
 
 
 ## Nix packaging
 
-- Only `shell.qml`, `bar/`, `components/`, `config/` and `services/` go into the package's store path (`lib.fileset` in `flake.nix`). Add new top-level QML directories there.
+- Only `shell.qml`, `bar/`, `components/`, `config/`, `services/` and `notifications/` go into the package's store path (`lib.fileset` in `flake.nix`). Add new top-level QML directories there.
 - Commands run by `Process` inside the QML (`sh`, `cat`, `basename`, `busctl`) must be in the wrapper's `runtimeInputs`, since a systemd user service may have a minimal `PATH`.
 - Flakes only see files tracked by git: `git add` new Nix files before `nix build` / `nix flake check`.
 - Keep `//@ pragma ShellId widgets` in `shell.qml`; without it the state directory follows the config path, which changes with every store rebuild.

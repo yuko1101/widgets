@@ -86,6 +86,7 @@ PanelWindow {
             ScreenBrightness {}
             Volume {}
             Battery {}
+            NotificationBell { window: bar }
         }
     }
 

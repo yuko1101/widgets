@@ -8,11 +8,17 @@
 import QtQuick
 import Quickshell
 import qs.bar
+import qs.notifications
 
 ShellRoot {
     // Create one bar per monitor
     Variants {
         model: Quickshell.screens
         Bar {}
+    }
+
+    // Notification toasts (on the first monitor only, to avoid duplicates)
+    NotificationToasts {
+        screen: Quickshell.screens[0] ?? null
     }
 }

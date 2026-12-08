@@ -25,6 +25,7 @@
           ./components
           ./config
           ./services
+          ./notifications
         ];
       };
     in
