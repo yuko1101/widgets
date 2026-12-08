@@ -31,7 +31,7 @@ A close-up of the system area on the right: tray, CPU, RAM, network speed, Wi-Fi
 | Screen brightness | `/sys/class/backlight` + logind `SetBrightness` (no root needed) | Hover to show the level, scroll for ±5% |
 | Volume | PipeWire | Hover to show the level, scroll for ±5%, click to mute |
 | Battery | UPower | Charge shown as a ring, with a bolt inside while on AC power |
-| Notifications | `org.freedesktop.Notifications` (built-in daemon) | Toasts at the top right (critical ones stay until closed; hovering pauses them). Bell: click to open the notification center (history, Do Not Disturb, Clear all), right-click to toggle Do Not Disturb |
+| Notifications | `org.freedesktop.Notifications` (built-in daemon) | Toasts at the top right (critical ones stay until closed; hovering pauses them). Bell: click to open the notification center (Inbox: notifications not dismissed yet; History: the last 200 received, including dismissed ones, with actions usable while the app still has the notification open; Do Not Disturb; Clear all), right-click to toggle Do Not Disturb |
 
 - A module hides itself when its protocol or service is unavailable — e.g. a compositor without ext-workspace, a system without NetworkManager, or a desktop without a battery.
 - One bar is shown per monitor.
@@ -166,7 +166,7 @@ src/                   QML config (the directory Quickshell loads)
     NetStats.qml       Download / upload speed (singleton)
     Brightness.qml     Screen brightness, read and set (singleton)
     TrayPins.qml       Tray pin state and order (singleton; saved to ~/.local/state/quickshell/by-shell/widgets/tray.json)
-    Notifs.qml         Notification daemon, history and Do Not Disturb (singleton; DND saved to notifications.json)
+    Notifs.qml         Notification daemon, inbox, received history and Do Not Disturb (singleton; DND saved to notifications.json, history to notification-log.json)
     Players.qml        MPRIS player selection (singleton)
     Cava.qml           Spectrum data from cava, one shared process at 60 fps, running only while a visualizer is shown; the bar samples it at 30 Hz (singleton)
 ```

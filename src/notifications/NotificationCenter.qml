@@ -7,7 +7,8 @@ import qs.config
 import qs.components
 import qs.services
 
-// Notification center: history, Do Not Disturb toggle and "Clear all"
+// Notification center: current notifications, the received history (Notifs.log), the
+// Do Not Disturb toggle and "Clear all" (clears the tab being shown)
 //
 // Drawn on a transparent overlay below the bar like the tray menu (see TrayMenu.qml for why
 // no xdg_popup grab is used): clicking outside or pressing Esc closes it, and only one menu
@@ -21,6 +22,11 @@ PanelWindow {
     readonly property int panelWidth: 380
     readonly property int gap: 6
     readonly property int screenMargin: 8
+
+    // "inbox": notifications not dismissed yet (Notifs.history); "log": everything received
+    property string tab: "inbox"
+    readonly property bool showingLog: tab === "log"
+    readonly property var entries: showingLog ? Notifs.log : Notifs.history
 
     // ---- Open / close ----
     function open() {
@@ -147,48 +153,38 @@ PanelWindow {
                 }
 
                 HeaderButton {
-                    visible: Notifs.history.length > 0
+                    visible: root.entries.length > 0
                     Label {
                         text: "Clear all"
                         font.pixelSize: Theme.fontSizeSmall + 1
                     }
-                    onClicked: Notifs.clearAll()
+                    onClicked: root.showingLog ? Notifs.clearLog() : Notifs.clearAll()
                 }
             }
 
-            // ---- History ----
-            ListView {
-                id: list
+            // ---- Tabs ----
+            Segmented {
                 Layout.fillWidth: true
-                // Grow with the content up to the available height, then scroll
-                Layout.preferredHeight: Math.min(contentHeight,
-                    root.height - root.gap - root.screenMargin - 24 - 10 - 28)
-                visible: count > 0
-                clip: true
-                spacing: 8
-                boundsBehavior: Flickable.StopAtBounds
+                labels: [Notifs.history.length > 0 ? `Inbox  ${Notifs.history.length}` : "Inbox", "History"]
+                current: root.showingLog ? 1 : 0
+                onSelected: i => root.tab = i === 1 ? "log" : "inbox"
+            }
 
-                model: ScriptModel { values: Notifs.history }
-                delegate: NotificationCard {
-                    required property var modelData
-                    notification: modelData
-                    width: ListView.view.width
-                }
-
-                remove: Transition {
-                    ParallelAnimation {
-                        NumberAnimation { property: "x"; to: list.width; duration: Theme.animMed; easing.type: Easing.InCubic }
-                        NumberAnimation { property: "opacity"; to: 0; duration: Theme.animMed }
-                    }
-                }
-                displaced: Transition {
-                    NumberAnimation { property: "y"; duration: Theme.animMed; easing.type: Easing.OutCubic }
-                }
+            CardList {
+                id: inboxList
+                visible: !root.showingLog && count > 0
+                values: Notifs.history
+            }
+            CardList {
+                id: logList
+                visible: root.showingLog && count > 0
+                values: Notifs.log
+                logged: true
             }
 
             // ---- Empty state ----
             ColumnLayout {
-                visible: list.count === 0
+                visible: (root.showingLog ? logList : inboxList).count === 0
                 Layout.fillWidth: true
                 Layout.topMargin: 16
                 Layout.bottomMargin: 16
@@ -202,8 +198,90 @@ PanelWindow {
                 }
                 Label {
                     Layout.alignment: Qt.AlignHCenter
-                    text: "No notifications"
+                    text: root.showingLog ? "No history" : "No notifications"
                     color: Theme.textDim
+                }
+            }
+        }
+    }
+
+    // Scrolling list of notification cards, growing with the content up to the available height
+    component CardList: ListView {
+        id: list
+        property var values: []
+        property bool logged: false
+
+        Layout.fillWidth: true
+        // panel padding (24) + header (24) + tabs (28) + spacings (2 × 10)
+        Layout.preferredHeight: Math.min(contentHeight,
+            root.height - root.gap - root.screenMargin - 24 - 24 - 28 - 20)
+        clip: true
+        spacing: 8
+        boundsBehavior: Flickable.StopAtBounds
+
+        model: ScriptModel { values: list.values }
+        delegate: NotificationCard {
+            required property var modelData
+            notification: modelData
+            logged: list.logged
+            width: ListView.view.width
+        }
+
+        remove: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "x"; to: list.width; duration: Theme.animMed; easing.type: Easing.InCubic }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.animMed }
+            }
+        }
+        displaced: Transition {
+            NumberAnimation { property: "y"; duration: Theme.animMed; easing.type: Easing.OutCubic }
+        }
+    }
+
+    // Segmented control with a sliding highlight
+    component Segmented: Rectangle {
+        id: seg
+        property var labels: []
+        property int current: 0
+        signal selected(int index)
+
+        implicitHeight: 28
+        radius: 9
+        color: Theme.hoverColor
+
+        Rectangle {
+            readonly property real segWidth: (seg.width - 4) / Math.max(1, seg.labels.length)
+            x: 2 + seg.current * segWidth
+            y: 2
+            width: segWidth
+            height: seg.height - 4
+            radius: 7
+            color: Theme.pressedColor
+            Behavior on x { NumberAnimation { duration: Theme.animMed; easing.type: Easing.OutCubic } }
+        }
+
+        Row {
+            anchors.fill: parent
+            anchors.margins: 2
+            Repeater {
+                model: seg.labels
+                delegate: Item {
+                    required property string modelData
+                    required property int index
+                    width: (seg.width - 4) / seg.labels.length
+                    height: seg.height - 4
+                    Label {
+                        anchors.centerIn: parent
+                        text: modelData
+                        font.pixelSize: Theme.fontSizeSmall + 1
+                        font.weight: index === seg.current ? Font.DemiBold : Font.Normal
+                        color: index === seg.current ? Theme.text : Theme.textDim
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: seg.selected(index)
+                    }
                 }
             }
         }

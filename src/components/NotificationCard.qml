@@ -7,14 +7,21 @@ import qs.config
 import qs.services
 
 // One notification: icon, app name + age, summary, body, action buttons, close button.
-// Used by both the toasts and the notification center.
+// Used by the toasts, the notification center and its history tab.
 //
 //   NotificationCard { notification: n; width: 360 }
+//   NotificationCard { notification: entry; logged: true }   // an entry of Notifs.log
+//
+// A logged card's actions work only while its notification is alive (Notifs.liveOf()).
 Rectangle {
     id: root
 
     required property var notification
     readonly property var n: notification
+    property bool logged: false
+    // The live Notification behind the card (null once a logged one has been closed)
+    readonly property var liveN: logged ? Notifs.liveOf(notification) : notification
+    readonly property bool hasDefault: (n?.actions ?? []).some(a => a.identifier === "default")
     readonly property bool critical: n?.urgency === NotificationUrgency.Critical
     readonly property bool hovered: hover.hovered
 
@@ -42,8 +49,8 @@ Rectangle {
     // Click on the card: default action (declared first so the buttons above it take their own clicks)
     MouseArea {
         anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onClicked: Notifs.activate(root.n)
+        cursorShape: root.logged && !(root.liveN && root.hasDefault) ? Qt.ArrowCursor : Qt.PointingHandCursor
+        onClicked: root.logged ? Notifs.invokeLogged(root.n, "default") : Notifs.activate(root.n)
     }
 
     // Accent strip on the left for critical notifications
@@ -90,8 +97,9 @@ Rectangle {
                 Label {
                     text: {
                         clock.date;   // re-evaluate every minute
-                        const s = (Date.now() - Notifs.timeOf(root.n)) / 1000;
-                        return s < 60 ? "now" : s < 3600 ? `${Math.floor(s / 60)}m` : `${Math.floor(s / 3600)}h`;
+                        const s = (Date.now() - (root.logged ? root.n.time : Notifs.timeOf(root.n))) / 1000;
+                        return s < 60 ? "now" : s < 3600 ? `${Math.floor(s / 60)}m`
+                             : s < 86400 ? `${Math.floor(s / 3600)}h` : `${Math.floor(s / 86400)}d`;
                     }
                     font.pixelSize: Theme.fontSizeSmall
                     color: Theme.textFaint
@@ -115,7 +123,7 @@ Rectangle {
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: Notifs.dismiss(root.n)
+                        onClicked: root.logged ? Notifs.removeFromLog(root.n) : Notifs.dismiss(root.n)
                     }
                 }
             }
@@ -152,10 +160,12 @@ Rectangle {
                     model: root.buttons
                     delegate: Rectangle {
                         required property var modelData
+                        readonly property bool usable: !root.logged || root.liveN !== null
+                        opacity: usable ? 1 : 0.4
                         implicitWidth: actionLabel.implicitWidth + 20
                         implicitHeight: 24
                         radius: 8
-                        color: actionHover.hovered ? Theme.pressedColor : Theme.hoverColor
+                        color: usable && actionHover.hovered ? Theme.pressedColor : Theme.hoverColor
 
                         Label {
                             id: actionLabel
@@ -166,10 +176,15 @@ Rectangle {
                         HoverHandler { id: actionHover }
                         MouseArea {
                             anchors.fill: parent
+                            enabled: usable
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                modelData.invoke();
-                                Notifs.dismiss(root.n);
+                                if (root.logged) {
+                                    Notifs.invokeLogged(root.n, modelData.identifier);
+                                } else {
+                                    modelData.invoke();
+                                    Notifs.dismiss(root.n);
+                                }
                             }
                         }
                     }

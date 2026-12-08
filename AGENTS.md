@@ -26,11 +26,11 @@ src/                   All QML (the Quickshell config directory; run with `quick
 src/shell.qml          Entry point. Creates one Bar per screen via Variants. Fixes `//@ pragma ShellId widgets`
 src/bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow layer
 src/bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, ScreenBrightness, Volume, Battery, NotificationBell)
-src/notifications/     NotificationToasts (pass-through overlay window at the top right) and NotificationCenter (overlay panel like TrayMenu)
+src/notifications/     NotificationToasts (pass-through overlay window at the top right) and NotificationCenter (overlay panel like TrayMenu, with Inbox / History tabs)
 src/media/             MediaPanel (overlay panel opened from the Media chip: blurred art background, accent from ColorQuantizer, cava visualizer, seek, controls, player switcher). The chip itself shows a MiniSpectrum while playing
 src/components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu), NotificationCard
 src/config/            Singletons: Theme, Icons
-src/services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, history, Do Not Disturb), Players (active MPRIS player), Cava (spectrum; ref-counted with acquire() / release())
+src/services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, inbox, received log saved to `notification-log.json`, Do Not Disturb), Players (active MPRIS player), Cava (spectrum; ref-counted with acquire() / release())
 docs/screenshots/      Images for the README
 ```
 
@@ -99,7 +99,7 @@ dbus-run-session --config-file=/run/current-system/sw/share/dbus-1/session.conf 
 '
 ```
 
-- Do Not Disturb is persisted in the user's real state dir (`by-shell/widgets/notifications.json`); restore it if a test leaves it on.
+- Do Not Disturb and the received log are persisted in the state dir (`by-shell/widgets/notifications.json`, `notification-log.json`). Change the ShellId in a test copy so tests do not touch the user's files, and delete the test state dir afterwards.
 - `notify-send -i <name>` also sends the icon as `image://icon/<name>`; resolve theme names with `Quickshell.iconPath(name, true)` (returns `""` when missing) instead of loading the URL directly.
 
 ### Testing the media panel
