@@ -11,7 +11,7 @@ Rectangle {
     // color is the fill color. The track (unused part) is trackColor
     property color fillColor: Theme.accent
     property color trackColor: Theme.textFaint
-    property int duration: Theme.animSlow
+    property int duration: Theme.animFast   // short: every animation frame redraws the whole bar
 
     implicitWidth: 3
     implicitHeight: 12

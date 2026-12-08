@@ -106,6 +106,10 @@ dbus-run-session --config-file=/run/current-system/sw/share/dbus-1/session.conf 
 - Play something with an MPRIS player, e.g. mpv with the MPRIS script: build `(builtins.getFlake "nixpkgs").legacyPackages.x86_64-linux.mpv.override { scripts = [ mpvScripts.mpris ]; }`. A test track with tags and cover art can be made with ffmpeg (`aevalsrc` tones + `-disposition:v attached_pic`).
 - cava listens to the default output. If that output is muted the spectrum is flat. Do not change the user's default output or unmute it; instead create a silent null sink (`pactl load-module module-null-sink sink_name=widgets_test`), play into it (`mpv --audio-device=pipewire/widgets_test`) and, in a test copy, point cava at it with `method = pulse` + `source = widgets_test.monitor` (the `pipewire` input does not pick up a sink by name). Unload the module afterwards.
 - MPRIS `position` is not pushed; `MediaPanel` calls `player.positionChanged()` on a timer while open.
+
+### Measuring CPU
+
+Measure quickshell's CPU time over 10 s from `/proc/<pid>/stat` (fields 14 + 15, divided by `getconf CLK_TCK`), in a test copy started from a scratch directory (find its pid by `readlink /proc/<pid>/cwd`). Bisect by deleting one module line from `bar/Bar.qml` per run. Reference numbers (one core, scale 1.25, single monitor): empty shell 0%, idle bar ≈ 2.6%, playing with the mini spectrum at 30 Hz ≈ 12.4% (15 Hz ≈ 8.2%), cava itself 1.4–2.7%.
 ## Icons
 
 - Each function in [config/Icons.qml](config/Icons.qml) returns an array of parts: `{ d, fill?, dim?, color?, width? }`
@@ -131,6 +135,7 @@ dbus-run-session --config-file=/run/current-system/sw/share/dbus-1/session.conf 
 - **ListView `add` transitions can be cut off by `displaced`.** An item pushed down while its add animation is running keeps its intermediate opacity / x. Animate those back to their final values in `displaced` as well.
 - **Use `ScriptModel { values: array }` for JS-array models whose items have state** (timers, animations). A plain array model recreates every delegate when the array is reassigned.
 - **Every visible change redraws the whole window.** A tiny animation in the bar (e.g. the mini spectrum at ~30 fps) costs ~8% of one core in quickshell even though cava itself uses ~1.4–2.7%. Sample on a timer rather than binding to 60 fps data, and avoid `Behavior` animations on per-frame values (they keep the window redrawing at the display refresh rate). Moving it to a separate small surface barely helped. Also, hidden items still evaluate bindings and run `Behavior` animations: guard data bindings and Behaviors with `visible` so hidden visualizers cost nothing.
+- **Keep animations on polled values short.** While any animation runs, the whole bar redraws at the display refresh rate. The 420 ms LevelBar animation on CPU / RAM / temperature (updated every 2 s) was the biggest idle cost: 4.3 → 2.6% of one core after shortening it to 140 ms (measured by removing modules one at a time in test copies; see the bench approach in "Testing").
 
 
 ## Nix packaging
