@@ -57,17 +57,6 @@ Rectangle {
         color: Theme.danger
     }
 
-    // Glassy highlight
-    Rectangle {
-        anchors.fill: parent
-        anchors.margins: 1
-        radius: parent.radius - 1
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Theme.sheen }
-            GradientStop { position: 0.5; color: "transparent" }
-        }
-    }
-
     RowLayout {
         id: content
         x: 12

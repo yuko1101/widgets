@@ -236,17 +236,6 @@ PanelWindow {
         Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
         Behavior on scale { NumberAnimation { duration: Theme.animMed; easing.type: Easing.OutCubic } }
 
-        // Glassy highlight
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 1
-            radius: parent.radius - 1
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Theme.sheen }
-                GradientStop { position: 0.4; color: "transparent" }
-            }
-        }
-
         ColumnLayout {
             id: content
             x: 6

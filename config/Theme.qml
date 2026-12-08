@@ -24,7 +24,6 @@ Singleton {
     // ---- Colors (dark glass) ----
     readonly property color surface: Qt.rgba(0.08, 0.08, 0.11, 0.58)
     readonly property color surfaceStrong: Qt.rgba(0.10, 0.10, 0.14, 0.85)
-    readonly property color sheen: Qt.rgba(1, 1, 1, 0.05)
     readonly property color border: Qt.rgba(1, 1, 1, 0.09)
     readonly property color hoverColor: Qt.rgba(1, 1, 1, 0.08)
     readonly property color pressedColor: Qt.rgba(1, 1, 1, 0.14)
