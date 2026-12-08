@@ -26,6 +26,7 @@
           ./config
           ./services
           ./notifications
+          ./media
         ];
       };
     in
@@ -47,6 +48,7 @@
               coreutils,
               bash,
               systemd,
+              cava,
             }:
             writeShellApplication {
               name = "widgets";
@@ -55,6 +57,7 @@
                 coreutils
                 bash
                 systemd
+                cava
               ];
               text = ''
                 exec quickshell -p ${src} "$@"
@@ -73,6 +76,7 @@
           packages = [
             pkgs.quickshell
             pkgs.jq
+            pkgs.cava
           ];
         };
       }

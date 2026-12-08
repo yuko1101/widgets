@@ -118,6 +118,36 @@ Singleton {
         ];
     }
 
+    // ---- Media controls ----
+    // Previous / next: triangle + bar, centered on x = 12
+    function previous(): var { return [filled("M17.5 6.6v10.8a.7.7 0 0 1-1.1.6l-7.6-5.4a.7.7 0 0 1 0-1.2l7.6-5.4a.7.7 0 0 1 1.1.6z"), stroke("M6.5 6.5v11")]; }
+    function next(): var { return [filled("M6.5 6.6v10.8a.7.7 0 0 0 1.1.6l7.6-5.4a.7.7 0 0 0 0-1.2L7.6 6a.7.7 0 0 0-1.1.6z"), stroke("M17.5 6.5v11")]; }
+    // Shuffle: two crossing paths with arrowheads on the right
+    function shuffle(): var {
+        return [
+            stroke("M3.5 7h3c2 0 3 1 4.3 3.3l1.4 2.4C13.5 15 14.5 17 17 17h3"),
+            stroke("M3.5 17h3c1.4 0 2.3-.6 3.1-1.7M14.4 8.7C15.2 7.6 16 7 17.5 7H20"),
+            stroke("M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"),
+        ];
+    }
+    // Repeat: loop of two arrows. repeatOne adds a "1" in the middle
+    function repeat(): var {
+        return [
+            stroke("M4.5 11.5V10a3 3 0 0 1 3-3H19M16.5 4.5L19 7l-2.5 2.5"),
+            stroke("M19.5 12.5V14a3 3 0 0 1-3 3H5M7.5 19.5L5 17l2.5-2.5"),
+        ];
+    }
+    function repeatOne(): var {
+        return repeat().concat([{ d: "M11 11l1.2-.8v4", width: 1.6 }]);
+    }
+    // Music note (placeholder when there is no album art)
+    function music(): var {
+        return [
+            stroke("M9 17.5V6.5l10-2.2v11"),
+            filled("M9 17.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0zM19 15.3a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0z"),
+        ];
+    }
+
     // Bell (notifications): body + clapper. Bounding box y 3.5..21, centered roughly on (12, 12)
     function bell(): var {
         return [

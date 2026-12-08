@@ -26,9 +26,10 @@ nix/hm-module.nix  Home Manager module (`programs.widgets`: package, systemd use
 bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow layer
 bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, ScreenBrightness, Volume, Battery, NotificationBell)
 notifications/     NotificationToasts (pass-through overlay window at the top right) and NotificationCenter (overlay panel like TrayMenu)
+media/             MediaPanel (overlay panel opened from the Media chip: blurred art background, accent from ColorQuantizer, cava visualizer, seek, controls, player switcher)
 components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu), NotificationCard
 config/            Singletons: Theme, Icons
-services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, history, Do Not Disturb)
+services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, history, Do Not Disturb), Players (active MPRIS player), Cava (spectrum; ref-counted with acquire() / release())
 docs/screenshots/  Images for the README
 ```
 
@@ -99,6 +100,12 @@ dbus-run-session --config-file=/run/current-system/sw/share/dbus-1/session.conf 
 
 - Do Not Disturb is persisted in the user's real state dir (`by-shell/widgets/notifications.json`); restore it if a test leaves it on.
 - `notify-send -i <name>` also sends the icon as `image://icon/<name>`; resolve theme names with `Quickshell.iconPath(name, true)` (returns `""` when missing) instead of loading the URL directly.
+
+### Testing the media panel
+
+- Play something with an MPRIS player, e.g. mpv with the MPRIS script: build `(builtins.getFlake "nixpkgs").legacyPackages.x86_64-linux.mpv.override { scripts = [ mpvScripts.mpris ]; }`. A test track with tags and cover art can be made with ffmpeg (`aevalsrc` tones + `-disposition:v attached_pic`).
+- cava listens to the default output. If that output is muted the spectrum is flat. Do not change the user's default output or unmute it; instead create a silent null sink (`pactl load-module module-null-sink sink_name=widgets_test`), play into it (`mpv --audio-device=pipewire/widgets_test`) and, in a test copy, point cava at it with `method = pulse` + `source = widgets_test.monitor` (the `pipewire` input does not pick up a sink by name). Unload the module afterwards.
+- MPRIS `position` is not pushed; `MediaPanel` calls `player.positionChanged()` on a timer while open.
 ## Icons
 
 - Each function in [config/Icons.qml](config/Icons.qml) returns an array of parts: `{ d, fill?, dim?, color?, width? }`
@@ -127,8 +134,8 @@ dbus-run-session --config-file=/run/current-system/sw/share/dbus-1/session.conf 
 
 ## Nix packaging
 
-- Only `shell.qml`, `bar/`, `components/`, `config/`, `services/` and `notifications/` go into the package's store path (`lib.fileset` in `flake.nix`). Add new top-level QML directories there.
-- Commands run by `Process` inside the QML (`sh`, `cat`, `basename`, `busctl`) must be in the wrapper's `runtimeInputs`, since a systemd user service may have a minimal `PATH`.
+- Only `shell.qml`, `bar/`, `components/`, `config/`, `services/`, `notifications/` and `media/` go into the package's store path (`lib.fileset` in `flake.nix`). Add new top-level QML directories there.
+- Commands run by `Process` inside the QML (`sh`, `cat`, `basename`, `busctl`, `cava`) must be in the wrapper's `runtimeInputs`, since a systemd user service may have a minimal `PATH`.
 - Flakes only see files tracked by git: `git add` new Nix files before `nix build` / `nix flake check`.
 - Keep `//@ pragma ShellId widgets` in `shell.qml`; without it the state directory follows the config path, which changes with every store rebuild.
 - Check with `nix build .#widgets` and `nix flake check` (the `unknown flake output 'homeManagerModules'` warning is expected).

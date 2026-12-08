@@ -68,7 +68,7 @@ PanelWindow {
             anchors.centerIn: parent
 
             Clock {}
-            Media {}
+            Media { window: bar }
         }
 
         // ---- Right: tray / system ----
