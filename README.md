@@ -43,7 +43,7 @@ Workspaces need `ext-workspace-v1` and the focused window needs `wlr-foreign-top
 ## Requirements
 
 - Quickshell 0.3 or later (for `Quickshell.WindowManager` and `Quickshell.Networking`)
-- Fonts (configurable in [config/Theme.qml](config/Theme.qml)):
+- Fonts (default; change them in [config/Theme.qml](config/Theme.qml), with the `WIDGETS_FONT_FAMILY` / `WIDGETS_MONO_FONT_FAMILY` environment variables, or with the Home Manager `fonts` options):
   - UI text: Noto Sans CJK JP
   - Numbers / clock: Maple Mono NF CN
 - Optional services: PipeWire, NetworkManager, UPower, an MPRIS-capable player
@@ -74,6 +74,37 @@ quickshell -c widgets
 
 Quickshell reloads automatically when you save a file while it is running.
 
+### Home Manager
+
+The flake provides a Home Manager module that installs the bar, its fonts and a systemd user service:
+
+```nix
+# flake.nix
+inputs.widgets.url = "github:yuko1101/widgets";
+
+# home.nix
+{ inputs, ... }:
+{
+  imports = [ inputs.widgets.homeManagerModules.default ];
+
+  programs.widgets = {
+    enable = true;
+    # systemd.target = "graphical-session.target";  # unit to start with
+    # systemd.enable = false;           # don't auto-start
+    # fonts.text = { name = "Inter"; package = pkgs.inter; };          # UI text font
+    # fonts.mono = { name = "JetBrains Mono"; package = null; };      # null: don't install
+  };
+}
+```
+
+The service runs `widgets`, a wrapper that starts Quickshell with this config from the Nix store. You can also try it without installing:
+
+```bash
+nix run github:yuko1101/widgets
+```
+
+State such as tray pins is kept in `~/.local/state/quickshell/by-shell/widgets/` regardless of where the config lives (`//@ pragma ShellId widgets`), so it survives rebuilds.
+
 ## Customization
 
 All visual settings live in [config/Theme.qml](config/Theme.qml).
@@ -84,7 +115,7 @@ All visual settings live in [config/Theme.qml](config/Theme.qml).
 | `barHeight`, `outerGap`, `edgePadding` | Bar height and margins |
 | `surface` | Island background color; the 4th component is the opacity |
 | `accent`, `good`, `warn`, `danger` | Accent and status colors |
-| `fontFamily`, `monoFamily` | Fonts |
+| `fontFamily`, `monoFamily` | Fonts (overridable with `WIDGETS_FONT_FAMILY` / `WIDGETS_MONO_FONT_FAMILY`) |
 | `textShadow`, `shadowOpacity` | Text shadow used by the borderless style |
 
 Module order and which modules are shown are set in [bar/Bar.qml](bar/Bar.qml).
@@ -115,7 +146,8 @@ To add an icon, add a function to `Icons.qml` and use it as `Icon { parts: Icons
 ## Directory layout
 
 ```
-shell.qml            Entry point (creates one Bar per monitor)
+shell.qml            Entry point (creates one Bar per monitor; fixes the ShellId)
+nix/hm-module.nix    Home Manager module (flake output homeManagerModules.default)
 docs/screenshots/    Screenshots for this README
 bar/
   Bar.qml            Layout, layer-shell setup, blur region
@@ -128,7 +160,7 @@ services/
   SysStats.qml       CPU / memory usage and CPU temperature (singleton)
   NetStats.qml       Download / upload speed (singleton)
   Brightness.qml     Screen brightness, read and set (singleton)
-  TrayPins.qml       Tray pin state and order (singleton; saved to ~/.local/state/quickshell/by-shell/<id>/tray.json)
+  TrayPins.qml       Tray pin state and order (singleton; saved to ~/.local/state/quickshell/by-shell/widgets/tray.json)
 ```
 
 ## License

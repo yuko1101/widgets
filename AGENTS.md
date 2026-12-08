@@ -20,7 +20,9 @@ Guide for AI agents working in this repository. The human-facing overview is in 
 ## Layout
 
 ```
-shell.qml          Entry point. Creates one Bar per screen via Variants
+shell.qml          Entry point. Creates one Bar per screen via Variants. Fixes `//@ pragma ShellId widgets`
+flake.nix          devShell, `packages.widgets` (wrapper running Quickshell with the QML from the store), `homeManagerModules.default`
+nix/hm-module.nix  Home Manager module (`programs.widgets`: package, systemd user service, `fonts.text` / `fonts.mono` = name + package). It wraps the package to export WIDGETS_FONT_FAMILY / WIDGETS_MONO_FONT_FAMILY, which config/Theme.qml reads
 bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow layer
 bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, ScreenBrightness, Volume, Battery)
 components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu)
@@ -77,7 +79,7 @@ nix shell nixpkgs#wlrctl nixpkgs#wtype nixpkgs#grim -c sh -c '
 - `wtype` keys go to whichever surface has keyboard focus. If focus is not where you expect, they land in the user's app, so never send keys with side effects such as `Return`.
 - A test copy appears as a second bar below the user's. Interact with that one to avoid touching the user's instance.
 - **Use `ydotool` to test dragging.** `wlrctl` can only click (it cannot hold a button). The user has write access to `/dev/uinput`, so start `ydotoold --socket-path=<scratch>/ydo.sock &`, then `YDOTOOL_SOCKET=... ydotool click 0x40` (left down) → repeated `ydotool mousemove -x -8 -y 0` → `ydotool click 0x80` (left up). Position the pointer first with `wlrctl pointer move`.
-- A test copy lives at a different config path, so `Quickshell.statePath()` points elsewhere too (pins and other state are not shared with the user's instance).
+- `shell.qml` fixes `//@ pragma ShellId widgets`, so a test copy shares `Quickshell.statePath()` (tray pins, …) with the user's instance. To isolate a test copy's state, change the ShellId (or point `TrayPins` at a scratch file) in the copy.
 
 ## Icons
 
@@ -102,6 +104,14 @@ nix shell nixpkgs#wlrctl nixpkgs#wtype nixpkgs#grim -c sh -c '
 - **`PopupAnchor.margins` shrinks the anchor rectangle**; it is not a margin that pushes the popup away.
 - **Hot reload of a running instance can be partial.** After several files were rewritten in quick succession, some changes were not applied even though the log said `Configuration Loaded`. If behavior looks wrong, `touch shell.qml` to force a full reload before investigating.
 
+
+## Nix packaging
+
+- Only `shell.qml`, `bar/`, `components/`, `config/` and `services/` go into the package's store path (`lib.fileset` in `flake.nix`). Add new top-level QML directories there.
+- Commands run by `Process` inside the QML (`sh`, `cat`, `basename`, `busctl`) must be in the wrapper's `runtimeInputs`, since a systemd user service may have a minimal `PATH`.
+- Flakes only see files tracked by git: `git add` new Nix files before `nix build` / `nix flake check`.
+- Keep `//@ pragma ShellId widgets` in `shell.qml`; without it the state directory follows the config path, which changes with every store rebuild.
+- Check with `nix build .#widgets` and `nix flake check` (the `unknown flake output 'homeManagerModules'` warning is expected).
 ## Shell environment
 
 - The agent shell is zsh. Unquoted globs such as `grep --include=*.qml` fail with `no matches found`; quote them (`--include='*.qml'`). Word splitting also differs from bash, so pass file lists through `xargs`.

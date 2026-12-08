@@ -41,8 +41,10 @@ Singleton {
     readonly property color danger: "#FF7A90"
 
     // ---- Fonts ----
-    readonly property string fontFamily: "Noto Sans CJK JP"
-    readonly property string monoFamily: "Maple Mono NF CN"
+    // Can be overridden with WIDGETS_FONT_FAMILY / WIDGETS_MONO_FONT_FAMILY
+    // (the Home Manager module sets these from programs.widgets.fonts)
+    readonly property string fontFamily: Quickshell.env("WIDGETS_FONT_FAMILY") || "Noto Sans CJK JP"
+    readonly property string monoFamily: Quickshell.env("WIDGETS_MONO_FONT_FAMILY") || "Maple Mono NF CN"
     readonly property int fontSize: 12
     readonly property int fontSizeSmall: 10
     readonly property int iconSize: 15
