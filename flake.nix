@@ -16,18 +16,10 @@
     let
       inherit (nixpkgs) lib;
 
-      # Only the QML config goes into the store (docs and Nix files would just change its hash)
+      # Only the QML config (src/) goes into the store; docs and Nix files would just change its hash
       src = lib.fileset.toSource {
-        root = ./.;
-        fileset = lib.fileset.unions [
-          ./shell.qml
-          ./bar
-          ./components
-          ./config
-          ./services
-          ./notifications
-          ./media
-        ];
+        root = ./src;
+        fileset = ./src;
       };
     in
     flake-utils.lib.eachDefaultSystem (

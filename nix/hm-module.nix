@@ -78,7 +78,7 @@ in
         cfg.fonts.text.package
         cfg.fonts.mono.package
       ];
-      # Passes the font names to the QML (config/Theme.qml reads these variables)
+      # Passes the font names to the QML (src/config/Theme.qml reads these variables)
       finalPackage = pkgs.writeShellApplication {
         name = "widgets";
         text = ''

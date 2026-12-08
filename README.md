@@ -45,7 +45,7 @@ Workspaces need `ext-workspace-v1` and the focused window needs `wlr-foreign-top
 ## Requirements
 
 - Quickshell 0.3 or later (for `Quickshell.WindowManager` and `Quickshell.Networking`)
-- Fonts (default; change them in [config/Theme.qml](config/Theme.qml), with the `WIDGETS_FONT_FAMILY` / `WIDGETS_MONO_FONT_FAMILY` environment variables, or with the Home Manager `fonts` options):
+- Fonts (default; change them in [src/config/Theme.qml](src/config/Theme.qml), with the `WIDGETS_FONT_FAMILY` / `WIDGETS_MONO_FONT_FAMILY` environment variables, or with the Home Manager `fonts` options):
   - UI text: Noto Sans CJK JP
   - Numbers / clock: Maple Mono NF CN
 - Optional services: PipeWire, NetworkManager, UPower, an MPRIS-capable player, [cava](https://github.com/karlstav/cava) (spectrum visualizer; hidden when not installed — the Nix package includes it)
@@ -55,19 +55,19 @@ Workspaces need `ext-workspace-v1` and the focused window needs `wlr-foreign-top
 With Nix, the devShell provides Quickshell. With direnv it is enabled as soon as you `cd` into the directory.
 
 ```bash
-nix develop -c quickshell -p .
+nix develop -c quickshell -p src
 ```
 
 If Quickshell is already installed, run it directly:
 
 ```bash
-quickshell -p /path/to/widgets
+quickshell -p /path/to/widgets/src
 ```
 
-For everyday use, symlink the directory into `~/.config/quickshell/` so it can be started by name:
+For everyday use, symlink the `src` directory into `~/.config/quickshell/` so it can be started by name:
 
 ```bash
-ln -s "$PWD" ~/.config/quickshell/widgets
+ln -s "$PWD/src" ~/.config/quickshell/widgets
 ```
 
 ```bash
@@ -109,7 +109,7 @@ State such as tray pins is kept in `~/.local/state/quickshell/by-shell/widgets/`
 
 ## Customization
 
-All visual settings live in [config/Theme.qml](config/Theme.qml).
+All visual settings live in [src/config/Theme.qml](src/config/Theme.qml).
 
 | Property | Description |
 |---|---|
@@ -120,11 +120,11 @@ All visual settings live in [config/Theme.qml](config/Theme.qml).
 | `fontFamily`, `monoFamily` | Fonts (overridable with `WIDGETS_FONT_FAMILY` / `WIDGETS_MONO_FONT_FAMILY`) |
 | `textShadow`, `shadowOpacity` | Text shadow used by the borderless style |
 
-Module order and which modules are shown are set in [bar/Bar.qml](bar/Bar.qml).
+Module order and which modules are shown are set in [src/bar/Bar.qml](src/bar/Bar.qml).
 
 ## Icons
 
-Icons are defined as SVG paths in [config/Icons.qml](config/Icons.qml) and rendered with `QtQuick.Shapes` by [components/Icon.qml](components/Icon.qml).
+Icons are defined as SVG paths in [src/config/Icons.qml](src/config/Icons.qml) and rendered with `QtQuick.Shapes` by [src/components/Icon.qml](src/components/Icon.qml).
 
 - They are drawn on a 24×24 grid with a stroke width of 2 and round caps. Each shape is centered on (12, 12), so icons never drift off-center the way font glyphs can.
 - Each function returns an array of "parts":
@@ -148,26 +148,27 @@ To add an icon, add a function to `Icons.qml` and use it as `Icon { parts: Icons
 ## Directory layout
 
 ```
-shell.qml            Entry point (creates one Bar per monitor; fixes the ShellId)
-nix/hm-module.nix    Home Manager module (flake output homeManagerModules.default)
-docs/screenshots/    Screenshots for this README
-bar/
-  Bar.qml            Layout, layer-shell setup, blur region
-  modules/           Bar modules
-components/          Shared components (Island, Chip, Icon, ValueIcon, LevelBar, Ring, Label, Popups, NotificationCard)
-notifications/       Notification toasts and the notification center
-media/               Media panel
-config/
-  Theme.qml          Visual settings (singleton)
-  Icons.qml          SVG icon definitions (singleton)
-services/
-  SysStats.qml       CPU / memory usage and CPU temperature (singleton)
-  NetStats.qml       Download / upload speed (singleton)
-  Brightness.qml     Screen brightness, read and set (singleton)
-  TrayPins.qml       Tray pin state and order (singleton; saved to ~/.local/state/quickshell/by-shell/widgets/tray.json)
-  Notifs.qml         Notification daemon, history and Do Not Disturb (singleton; DND saved to notifications.json)
-  Players.qml        MPRIS player selection (singleton)
-  Cava.qml           Spectrum data from cava, one shared process at 60 fps, running only while a visualizer is shown; the bar samples it at 30 Hz (singleton)
+nix/hm-module.nix      Home Manager module (flake output homeManagerModules.default)
+docs/screenshots/      Screenshots for this README
+src/                   QML config (the directory Quickshell loads)
+  shell.qml            Entry point (creates one Bar per monitor; fixes the ShellId)
+  bar/
+    Bar.qml            Layout, layer-shell setup, blur region
+    modules/           Bar modules
+  components/          Shared components (Island, Chip, Icon, ValueIcon, LevelBar, Ring, Label, Popups, NotificationCard)
+  notifications/       Notification toasts and the notification center
+  media/               Media panel
+  config/
+    Theme.qml          Visual settings (singleton)
+    Icons.qml          SVG icon definitions (singleton)
+  services/
+    SysStats.qml       CPU / memory usage and CPU temperature (singleton)
+    NetStats.qml       Download / upload speed (singleton)
+    Brightness.qml     Screen brightness, read and set (singleton)
+    TrayPins.qml       Tray pin state and order (singleton; saved to ~/.local/state/quickshell/by-shell/widgets/tray.json)
+    Notifs.qml         Notification daemon, history and Do Not Disturb (singleton; DND saved to notifications.json)
+    Players.qml        MPRIS player selection (singleton)
+    Cava.qml           Spectrum data from cava, one shared process at 60 fps, running only while a visualizer is shown; the bar samples it at 30 Hz (singleton)
 ```
 
 ## License

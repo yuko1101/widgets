@@ -13,36 +13,37 @@ Guide for AI agents working in this repository. The human-facing overview is in 
 - **Compositor-agnostic.** Do not use compositor-specific IPC modules (`Quickshell.Hyprland`, `Quickshell.I3`, …). The author uses niri, but niri-only features are out of scope too.
   - Allowed: generic Wayland protocols (`ext-workspace-v1` → `Quickshell.WindowManager`, `wlr-foreign-toplevel` → `ToplevelManager`, `wlr-layer-shell`, `ext-background-effect-v1`) and D-Bus / system services (PipeWire, UPower, NetworkManager, MPRIS, StatusNotifierItem, `/proc`).
   - When a service or protocol is missing, set the module to `visible: false`. Never error out.
-- **Keep visual values in [config/Theme.qml](config/Theme.qml).** Do not hard-code colors, sizes, fonts or animation durations in modules.
-- **No Nerd Font glyphs for icons.** Draw SVG paths from [config/Icons.qml](config/Icons.qml) with [components/Icon.qml](components/Icon.qml) (see below).
+- **Keep visual values in [src/config/Theme.qml](src/config/Theme.qml).** Do not hard-code colors, sizes, fonts or animation durations in modules.
+- **No Nerd Font glyphs for icons.** Draw SVG paths from [src/config/Icons.qml](src/config/Icons.qml) with [src/components/Icon.qml](src/components/Icon.qml) (see below).
 - **Visual details matter, especially pixel-exact centering.** Always verify changes with a screenshot.
 
 ## Layout
 
 ```
-shell.qml          Entry point. Creates one Bar per screen via Variants. Fixes `//@ pragma ShellId widgets`
-flake.nix          devShell, `packages.widgets` (wrapper running Quickshell with the QML from the store), `homeManagerModules.default`
-nix/hm-module.nix  Home Manager module (`programs.widgets`: package, systemd user service, `fonts.text` / `fonts.mono` = name + package). It wraps the package to export WIDGETS_FONT_FAMILY / WIDGETS_MONO_FONT_FAMILY, which config/Theme.qml reads
-bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow layer
-bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, ScreenBrightness, Volume, Battery, NotificationBell)
-notifications/     NotificationToasts (pass-through overlay window at the top right) and NotificationCenter (overlay panel like TrayMenu)
-media/             MediaPanel (overlay panel opened from the Media chip: blurred art background, accent from ColorQuantizer, cava visualizer, seek, controls, player switcher). The chip itself shows a MiniSpectrum while playing
-components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu), NotificationCard
-config/            Singletons: Theme, Icons
-services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, history, Do Not Disturb), Players (active MPRIS player), Cava (spectrum; ref-counted with acquire() / release())
-docs/screenshots/  Images for the README
+flake.nix              devShell, `packages.widgets` (wrapper running Quickshell with the QML from the store), `homeManagerModules.default`
+nix/hm-module.nix      Home Manager module (`programs.widgets`: package, systemd user service, `fonts.text` / `fonts.mono` = name + package). It wraps the package to export WIDGETS_FONT_FAMILY / WIDGETS_MONO_FONT_FAMILY, which src/config/Theme.qml reads
+src/                   All QML (the Quickshell config directory; run with `quickshell -p src`)
+src/shell.qml          Entry point. Creates one Bar per screen via Variants. Fixes `//@ pragma ShellId widgets`
+src/bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow layer
+src/bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, ScreenBrightness, Volume, Battery, NotificationBell)
+src/notifications/     NotificationToasts (pass-through overlay window at the top right) and NotificationCenter (overlay panel like TrayMenu)
+src/media/             MediaPanel (overlay panel opened from the Media chip: blurred art background, accent from ColorQuantizer, cava visualizer, seek, controls, player switcher). The chip itself shows a MiniSpectrum while playing
+src/components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu), NotificationCard
+src/config/            Singletons: Theme, Icons
+src/services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, history, Do Not Disturb), Players (active MPRIS player), Cava (spectrum; ref-counted with acquire() / release())
+docs/screenshots/      Images for the README
 ```
 
-Imports use Quickshell's root module `qs` (`import qs.config`, `import qs.components`, `import qs.services`, `import qs.bar.modules`).
+Imports use Quickshell's root module `qs`, which maps to `src/` (`import qs.config`, `import qs.components`, `import qs.services`, `import qs.bar.modules`).
 
 ## Running and verifying
 
 ```bash
 # Run (hot-reloads when files are saved)
-nix develop -c quickshell -p .
+nix develop -c quickshell -p src
 
 # Check for load errors (exits after a few seconds)
-timeout 6 nix develop -c quickshell -p . 2>&1 | grep -vE 'INFO|portal'
+timeout 6 nix develop -c quickshell -p src 2>&1 | grep -vE 'INFO|portal'
 ```
 
 - Loading succeeded if `Configuration Loaded` appears with no ERROR / WARN lines. portal-related WARNs can be ignored.
@@ -81,7 +82,7 @@ nix shell nixpkgs#wlrctl nixpkgs#wtype nixpkgs#grim -c sh -c '
 - `wtype` keys go to whichever surface has keyboard focus. If focus is not where you expect, they land in the user's app, so never send keys with side effects such as `Return`.
 - A test copy appears as a second bar below the user's. Interact with that one to avoid touching the user's instance.
 - **Use `ydotool` to test dragging.** `wlrctl` can only click (it cannot hold a button). The user has write access to `/dev/uinput`, so start `ydotoold --socket-path=<scratch>/ydo.sock &`, then `YDOTOOL_SOCKET=... ydotool click 0x40` (left down) → repeated `ydotool mousemove -x -8 -y 0` → `ydotool click 0x80` (left up). Position the pointer first with `wlrctl pointer move`.
-- `shell.qml` fixes `//@ pragma ShellId widgets`, so a test copy shares `Quickshell.statePath()` (tray pins, …) with the user's instance. To isolate a test copy's state, change the ShellId (or point `TrayPins` at a scratch file) in the copy.
+- `src/shell.qml` fixes `//@ pragma ShellId widgets`, so a test copy shares `Quickshell.statePath()` (tray pins, …) with the user's instance. To isolate a test copy's state, change the ShellId (or point `TrayPins` at a scratch file) in the copy.
 
 
 ### Testing notifications
@@ -90,7 +91,7 @@ The author's other shell already owns `org.freedesktop.Notifications`, so test t
 
 ```bash
 dbus-run-session --config-file=/run/current-system/sw/share/dbus-1/session.conf -- sh -c '
-  quickshell -p . & Q=$!; sleep 5
+  quickshell -p src & Q=$!; sleep 5
   notify-send -a Chat -A open=Open "Alice" "Lunch at <b>12:30</b>?"   # from nixpkgs#libnotify
   notify-send -u critical "Battery low" "5% remaining"
   sleep 2; grim /tmp/x/toasts.png
@@ -109,10 +110,10 @@ dbus-run-session --config-file=/run/current-system/sw/share/dbus-1/session.conf 
 
 ### Measuring CPU
 
-Measure quickshell's CPU time over 10 s from `/proc/<pid>/stat` (fields 14 + 15, divided by `getconf CLK_TCK`), in a test copy started from a scratch directory (find its pid by `readlink /proc/<pid>/cwd`). Bisect by deleting one module line from `bar/Bar.qml` per run. Reference numbers (one core, scale 1.25, single monitor): empty shell 0%, idle bar ≈ 2.6%, playing with the mini spectrum at 30 Hz ≈ 12.4% (15 Hz ≈ 8.2%), cava itself 1.4–2.7%.
+Measure quickshell's CPU time over 10 s from `/proc/<pid>/stat` (fields 14 + 15, divided by `getconf CLK_TCK`), in a test copy started from a scratch directory (find its pid by `readlink /proc/<pid>/cwd`). Bisect by deleting one module line from `src/bar/Bar.qml` per run. Reference numbers (one core, scale 1.25, single monitor): empty shell 0%, idle bar ≈ 2.6%, playing with the mini spectrum at 30 Hz ≈ 12.4% (15 Hz ≈ 8.2%), cava itself 1.4–2.7%.
 ## Icons
 
-- Each function in [config/Icons.qml](config/Icons.qml) returns an array of parts: `{ d, fill?, dim?, color?, width? }`
+- Each function in [src/config/Icons.qml](src/config/Icons.qml) returns an array of parts: `{ d, fill?, dim?, color?, width? }`
   - `d`: SVG path, `fill`: fill instead of stroke, `dim`: draw with `Theme.textFaint`, `color`: color override, `width`: stroke width override (24-grid units).
 - Design rules: **24x24 grid, stroke width 2, round caps and joins, shape centered on (12, 12).**
 - Express state continuously, e.g. the number of lit Wi-Fi arcs, the opacity of the volume waves.
@@ -122,16 +123,16 @@ Measure quickshell's CPU time over 10 s from `/proc/<pid>/stat` (fields 14 + 15,
 ## QML / Quickshell pitfalls (learned the hard way)
 
 - **Property names starting with `on` do not work.** Names like `onAccent` are parsed as signal handlers and fail with `Cannot assign a value to a signal`. `hover` / `pressed` also collide with existing properties; use names like `hoverColor` / `pressedColor`.
-- **Do not give a module file the same name as a singleton.** A `bar/modules/SysStats.qml` would win through the directory's implicit import and refer to itself instead of `qs.services.SysStats` (hence the names `Resources.qml` and `ScreenBrightness.qml`).
+- **Do not give a module file the same name as a singleton.** A `src/bar/modules/SysStats.qml` would win through the directory's implicit import and refer to itself instead of `qs.services.SysStats` (hence the names `Resources.qml` and `ScreenBrightness.qml`).
 - **`DesktopEntries` loads asynchronously after startup.** Calling `heuristicLookup()` once at startup returns null. Reference `DesktopEntries.applications.values` inside the binding so it re-evaluates when the list updates.
 - **`ext-workspace` `coordinates` is an array** (e.g. `[0, 2]`). Sort workspaces lexicographically before displaying them.
 - **Beware of fractional pixels.** At scale 1.25, 10 logical px is 12.5 physical px. If a texture layer (`layer.enabled` + a `MultiEffect` shadow) is offset by half a pixel, every icon and text inside it blurs. Never offset the layer itself; put margins on child anchors, and round right-aligned widths up with `Math.ceil`.
 - Convert `QList<T*>` properties with `Array.from(...)` before using `filter` / `sort`.
 - `Networking.devices`, `wifiDevice.networks`, `Mpris.players`, `SystemTray.items` and similar are models; read arrays from `.values`.
 - PipeWire nodes must be tracked with `PwObjectTracker { objects: [sink] }`, or `audio.volume` and friends are unavailable.
-- **Do not use xdg_popup grabs (`PopupWindow.grabFocus`) for popups.** During a grab the mouse press goes to the popup (to dismiss it), so another bar button cannot reopen a menu in one click; a grabbing popup opened from that click is dismissed by the compositor immediately, and Quickshell's `visible` stays true, leaving state out of sync. Draw menus on a transparent overlay layer below the bar (all edges anchored + `ExclusionMode.Normal` + `WlrLayer.Overlay`) and catch outside clicks with the overlay's MouseArea ([bar/modules/TrayMenu.qml](bar/modules/TrayMenu.qml)).
+- **Do not use xdg_popup grabs (`PopupWindow.grabFocus`) for popups.** During a grab the mouse press goes to the popup (to dismiss it), so another bar button cannot reopen a menu in one click; a grabbing popup opened from that click is dismissed by the compositor immediately, and Quickshell's `visible` stays true, leaving state out of sync. Draw menus on a transparent overlay layer below the bar (all edges anchored + `ExclusionMode.Normal` + `WlrLayer.Overlay`) and catch outside clicks with the overlay's MouseArea ([src/bar/modules/TrayMenu.qml](src/bar/modules/TrayMenu.qml)).
 - **`PopupAnchor.margins` shrinks the anchor rectangle**; it is not a margin that pushes the popup away.
-- **Hot reload of a running instance can be partial.** After several files were rewritten in quick succession, some changes were not applied even though the log said `Configuration Loaded`. If behavior looks wrong, `touch shell.qml` to force a full reload before investigating.
+- **Hot reload of a running instance can be partial.** After several files were rewritten in quick succession, some changes were not applied even though the log said `Configuration Loaded`. If behavior looks wrong, `touch src/shell.qml` to force a full reload before investigating.
 - **ListView `add` transitions can be cut off by `displaced`.** An item pushed down while its add animation is running keeps its intermediate opacity / x. Animate those back to their final values in `displaced` as well.
 - **Use `ScriptModel { values: array }` for JS-array models whose items have state** (timers, animations). A plain array model recreates every delegate when the array is reassigned.
 - **Every visible change redraws the whole window.** A tiny animation in the bar (e.g. the mini spectrum at ~30 fps) costs ~8% of one core in quickshell even though cava itself uses ~1.4–2.7%. Sample on a timer rather than binding to 60 fps data, and avoid `Behavior` animations on per-frame values (they keep the window redrawing at the display refresh rate). Moving it to a separate small surface barely helped. Also, hidden items still evaluate bindings and run `Behavior` animations: guard data bindings and Behaviors with `visible` so hidden visualizers cost nothing.
@@ -140,10 +141,10 @@ Measure quickshell's CPU time over 10 s from `/proc/<pid>/stat` (fields 14 + 15,
 
 ## Nix packaging
 
-- Only `shell.qml`, `bar/`, `components/`, `config/`, `services/`, `notifications/` and `media/` go into the package's store path (`lib.fileset` in `flake.nix`). Add new top-level QML directories there.
+- Only `src/` goes into the package's store path (`lib.fileset` in `flake.nix`). Keep every QML file under `src/`.
 - Commands run by `Process` inside the QML (`sh`, `cat`, `basename`, `busctl`, `cava`) must be in the wrapper's `runtimeInputs`, since a systemd user service may have a minimal `PATH`.
 - Flakes only see files tracked by git: `git add` new Nix files before `nix build` / `nix flake check`.
-- Keep `//@ pragma ShellId widgets` in `shell.qml`; without it the state directory follows the config path, which changes with every store rebuild.
+- Keep `//@ pragma ShellId widgets` in `src/shell.qml`; without it the state directory follows the config path, which changes with every store rebuild.
 - Check with `nix build .#widgets` and `nix flake check` (the `unknown flake output 'homeManagerModules'` warning is expected).
 ## Shell environment
 
