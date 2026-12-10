@@ -96,7 +96,7 @@ Rectangle {
                 }
                 Label {
                     text: {
-                        clock.date;   // re-evaluate every minute
+                        Time.minute;   // re-evaluate every minute
                         const s = (Date.now() - (root.logged ? root.n.time : Notifs.timeOf(root.n))) / 1000;
                         return s < 60 ? "now" : s < 3600 ? `${Math.floor(s / 60)}m`
                              : s < 86400 ? `${Math.floor(s / 3600)}h` : `${Math.floor(s / 86400)}d`;
@@ -191,10 +191,5 @@ Rectangle {
                 }
             }
         }
-    }
-
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
     }
 }

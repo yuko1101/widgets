@@ -30,7 +30,7 @@ src/notifications/     NotificationToasts (pass-through overlay window at the to
 src/media/             MediaPanel (overlay panel opened from the Media chip: blurred art background, accent from ColorQuantizer, cava visualizer, seek, controls, player switcher). The chip itself shows a MiniSpectrum while playing
 src/components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu), NotificationCard
 src/config/            Singletons: Theme, Icons
-src/services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, inbox, received log saved to `notification-log.json`, Do Not Disturb), Players (active MPRIS player), Cava (spectrum; ref-counted with acquire() / release())
+src/services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, inbox, received log saved to `notification-log.json`, Do Not Disturb), Players (active MPRIS player), Cava (spectrum; ref-counted with acquire() / release()), Time (wall-clock time for the clock and relative timestamps)
 docs/screenshots/      Images for the README
 ```
 
@@ -137,6 +137,7 @@ Measure quickshell's CPU time over 10 s from `/proc/<pid>/stat` (fields 14 + 15,
 - **Use `ScriptModel { values: array }` for JS-array models whose items have state** (timers, animations). A plain array model recreates every delegate when the array is reassigned.
 - **Every visible change redraws the whole window.** A tiny animation in the bar (e.g. the mini spectrum at ~30 fps) costs ~8% of one core in quickshell even though cava itself uses ~1.4–2.7%. Sample on a timer rather than binding to 60 fps data, and avoid `Behavior` animations on per-frame values (they keep the window redrawing at the display refresh rate). Moving it to a separate small surface barely helped. Also, hidden items still evaluate bindings and run `Behavior` animations: guard data bindings and Behaviors with `visible` so hidden visualizers cost nothing.
 - **Keep animations on polled values short.** While any animation runs, the whole bar redraws at the display refresh rate. The 420 ms LevelBar animation on CPU / RAM / temperature (updated every 2 s) was the biggest idle cost: 4.3 → 2.6% of one core after shortening it to 140 ms (measured by removing modules one at a time in test copies; see the bench approach in "Testing").
+- **Do not use `SystemClock` for displayed time.** It waits for the next tick with a QTimer on the monotonic clock, which stops during suspend, so the time stays stale for up to a minute after resume. Use the `Time` service, which re-reads the wall clock every 500 ms and only changes its properties when the minute (or second) changes.
 
 
 ## Nix packaging

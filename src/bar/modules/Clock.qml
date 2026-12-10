@@ -3,22 +3,21 @@ import QtQuick.Layouts
 import Quickshell
 import qs.config
 import qs.components
+import qs.services
 
 Chip {
     id: root
 
     property bool showSeconds: false
 
-    SystemClock {
-        id: clock
-        precision: root.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
-    }
+    // Time (not SystemClock): stays correct right after resuming from suspend
+    readonly property date now: showSeconds ? Time.second : Time.minute
 
     onClicked: showSeconds = !showSeconds
 
     Label {
         mono: true
-        text: Qt.formatDateTime(clock.date, root.showSeconds ? "HH:mm:ss" : "HH:mm")
+        text: Qt.formatDateTime(root.now, root.showSeconds ? "HH:mm:ss" : "HH:mm")
         font.pixelSize: Theme.fontSize + 2
         font.weight: Font.Bold
     }
@@ -29,7 +28,7 @@ Chip {
     }
 
     Label {
-        text: clock.date.toLocaleDateString(Qt.locale(), "M/d (ddd)")
+        text: root.now.toLocaleDateString(Qt.locale(), "M/d (ddd)")
         color: Theme.textDim
     }
 }

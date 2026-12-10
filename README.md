@@ -169,6 +169,7 @@ src/                   QML config (the directory Quickshell loads)
     Notifs.qml         Notification daemon, inbox, received history and Do Not Disturb (singleton; DND saved to notifications.json, history to notification-log.json)
     Players.qml        MPRIS player selection (singleton)
     Cava.qml           Spectrum data from cava, one shared process at 60 fps, running only while a visualizer is shown; the bar samples it at 30 Hz (singleton)
+    Time.qml           Wall-clock time for the clock, kept correct after suspend (singleton)
 ```
 
 ## License
