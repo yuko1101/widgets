@@ -196,8 +196,11 @@ PanelWindow {
                     size: 28
                     color: Theme.textFaint
                 }
+                // Fills the width so this layout spans the panel (a layout is only as wide as
+                // its children allow, so Layout.fillWidth above alone kept it text-wide)
                 Label {
-                    Layout.alignment: Qt.AlignHCenter
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
                     text: root.showingLog ? "No history" : "No notifications"
                     color: Theme.textDim
                 }
