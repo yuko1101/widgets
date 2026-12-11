@@ -6,7 +6,7 @@ import qs.config
 import qs.components
 
 // UPower battery (hidden automatically on desktops)
-// Shows the charge as a ring, with a bolt inside while on AC power
+// Shows the charge as a ring, with a bolt inside while on AC power. Hover for details
 Chip {
     id: root
 
@@ -24,6 +24,7 @@ Chip {
 
     visible: dev?.isLaptopBattery ?? false
     interactive: false
+    hoverable: true
     padding: 6
 
     Ring {
@@ -50,5 +51,10 @@ Chip {
         color: root.charging ? Theme.good
              : root.pct <= 30 ? root.levelColor
              : Theme.text
+    }
+
+    BatteryPopover {
+        anchorItem: root
+        shown: root.hovered
     }
 }

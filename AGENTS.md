@@ -25,10 +25,10 @@ nix/hm-module.nix      Home Manager module (`programs.widgets`: package, systemd
 src/                   All QML (the Quickshell config directory; run with `quickshell -p src`)
 src/shell.qml          Entry point. Creates one Bar per screen via Variants. Fixes `//@ pragma ShellId widgets`
 src/bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow layer
-src/bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, ScreenBrightness, Volume, Battery, NotificationBell)
+src/bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, ScreenBrightness, Volume, Battery + BatteryPopover, NotificationBell)
 src/notifications/     NotificationToasts (pass-through overlay window at the top right) and NotificationCenter (overlay panel like TrayMenu, with Inbox / History tabs)
 src/media/             MediaPanel (overlay panel opened from the Media chip: blurred art background, accent from ColorQuantizer, cava visualizer, seek, controls, player switcher). The chip itself shows a MiniSpectrum while playing
-src/components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu), NotificationCard
+src/components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu), Popover (read-only hover card below a bar item; pointer passes through it), NotificationCard
 src/config/            Singletons: Theme, Icons
 src/services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, inbox, received log saved to `notification-log.json`, Do Not Disturb), Players (active MPRIS player), Cava (spectrum; ref-counted with acquire() / release()), Time (wall-clock time for the clock and relative timestamps)
 docs/screenshots/      Images for the README
@@ -81,6 +81,7 @@ nix shell nixpkgs#wlrctl nixpkgs#wtype nixpkgs#grim -c sh -c '
 - Coordinates are **logical** (physical px ÷ 1.25).
 - `wtype` keys go to whichever surface has keyboard focus. If focus is not where you expect, they land in the user's app, so never send keys with side effects such as `Return`.
 - A test copy appears as a second bar below the user's. Interact with that one to avoid touching the user's instance.
+- Stop every instance you start by its PID (`Q=$!` … `kill $Q`), and check `pgrep -af quickshell` afterwards. `cmd & sleep 6; kill %1` in a chained command left one running: it showed up as the second bar, and hovering it tested stale code instead of the test copy.
 - **Use `ydotool` to test dragging.** `wlrctl` can only click (it cannot hold a button). The user has write access to `/dev/uinput`, so start `ydotoold --socket-path=<scratch>/ydo.sock &`, then `YDOTOOL_SOCKET=... ydotool click 0x40` (left down) → repeated `ydotool mousemove -x -8 -y 0` → `ydotool click 0x80` (left up). Position the pointer first with `wlrctl pointer move`.
 - `src/shell.qml` fixes `//@ pragma ShellId widgets`, so a test copy shares `Quickshell.statePath()` (tray pins, …) with the user's instance. To isolate a test copy's state, change the ShellId (or point `TrayPins` at a scratch file) in the copy.
 
