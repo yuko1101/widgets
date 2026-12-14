@@ -82,7 +82,7 @@ PanelWindow {
             Tray { window: bar }
             Resources {}
             NetSpeed {}
-            Network {}
+            Network { window: bar }
             ScreenBrightness {}
             Volume {}
             Battery {}

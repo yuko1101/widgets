@@ -28,7 +28,8 @@ src/bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, sh
 src/bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, ScreenBrightness, Volume, Battery + BatteryPopover, NotificationBell)
 src/notifications/     NotificationToasts (pass-through overlay window at the top right) and NotificationCenter (overlay panel like TrayMenu, with Inbox / History tabs)
 src/media/             MediaPanel (overlay panel opened from the Media chip: blurred art background, accent from ColorQuantizer, cava visualizer, seek, controls, player switcher). The chip itself shows a MiniSpectrum while playing
-src/components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Label, Popups (tracks the open menu), Popover (read-only hover card below a bar item; pointer passes through it), NotificationCard
+src/network/           NetworkPanel (overlay panel opened from the Network chip; scans only while open) and WifiRow (one network: connect, password prompt, disconnect, forget)
+src/components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Toggle (switch), Label, Popups (tracks the open menu), Popover (read-only hover card below a bar item; pointer passes through it), NotificationCard
 src/config/            Singletons: Theme, Icons
 src/services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, inbox, received log saved to `notification-log.json`, Do Not Disturb), Players (active MPRIS player), Cava (spectrum; ref-counted with acquire() / release()), Time (wall-clock time for the clock and relative timestamps)
 docs/screenshots/      Images for the README
@@ -108,6 +109,13 @@ dbus-run-session --config-file=/run/current-system/sw/share/dbus-1/session.conf 
 - Play something with an MPRIS player, e.g. mpv with the MPRIS script: build `(builtins.getFlake "nixpkgs").legacyPackages.x86_64-linux.mpv.override { scripts = [ mpvScripts.mpris ]; }`. A test track with tags and cover art can be made with ffmpeg (`aevalsrc` tones + `-disposition:v attached_pic`).
 - cava listens to the default output. If that output is muted the spectrum is flat. Do not change the user's default output or unmute it; instead create a silent null sink (`pactl load-module module-null-sink sink_name=widgets_test`), play into it (`mpv --audio-device=pipewire/widgets_test`) and, in a test copy, point cava at it with `method = pulse` + `source = widgets_test.monitor` (the `pipewire` input does not pick up a sink by name). Unload the module afterwards.
 - MPRIS `position` is not pushed; `MediaPanel` calls `player.positionChanged()` on a timer while open.
+
+### Testing the network panel
+
+Do not connect, disconnect, forget networks or flip the Wi-Fi switch on the real system: it cuts the user's (and your own) connection. Opening the panel is fine, it only scans. For everything else, replace `wifiDevice.networks.values` in a test copy's `NetworkPanel.qml` with mock `QtObject`s that have the `WifiNetwork` properties and functions and the `connectionFailed(reason)` signal. Never log passwords, not even in mocks.
+
+- NetworkManager keeps the profile of a first connection that failed (wrong password). `WifiRow` forgets it again unless it worked before.
+- Saved networks out of range stay in `networks` with `signalStrength` 0.
 
 ### Measuring CPU
 

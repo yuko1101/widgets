@@ -169,4 +169,24 @@ Singleton {
             stroke("M12 12v9"),
         ];
     }
+
+    // Padlock (secured network): shackle + body. Bounding box x 6..18 / y 4.5..19.5
+    function lock(): var {
+        return [
+            stroke("M8.5 11V8a3.5 3.5 0 0 1 7 0v3"),
+            filled("M7.5 10.5h9A1.5 1.5 0 0 1 18 12v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 18v-6a1.5 1.5 0 0 1 1.5-1.5z"),
+        ];
+    }
+    // Three dots (more actions)
+    function more(): var {
+        return [filled("M7.2 12a1.7 1.7 0 1 1-3.4 0a1.7 1.7 0 1 1 3.4 0zM13.7 12a1.7 1.7 0 1 1-3.4 0a1.7 1.7 0 1 1 3.4 0zM20.2 12a1.7 1.7 0 1 1-3.4 0a1.7 1.7 0 1 1 3.4 0z")];
+    }
+    // Eye (show / hide a password)
+    function eye(): var {
+        return [
+            stroke("M2.5 12Q12 1.5 21.5 12Q12 22.5 2.5 12z"),
+            filled("M14.8 12a2.8 2.8 0 1 1-5.6 0a2.8 2.8 0 1 1 5.6 0z"),
+        ];
+    }
+    function eyeOff(): var { return eye().concat([stroke("M4.5 19.5l15-15")]); }
 }

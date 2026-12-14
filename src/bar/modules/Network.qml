@@ -1,17 +1,19 @@
 import QtQuick
-import QtQuick.Layouts
-import Quickshell
 import Quickshell.Networking
 import qs.config
 import qs.components
+import qs.network
 
-// Network state via NetworkManager (click toggles the SSID)
+// Network state via NetworkManager
+// Click: open the network panel (Wi-Fi switch, networks in range)
 Chip {
     id: root
-    padding: 2   // Wi-Fi, brightness and volume sit tightly together
 
-    property bool showName: false
-    onClicked: showName = !showName
+    required property var window
+
+    padding: 2   // Wi-Fi, brightness and volume sit tightly together
+    opensMenu: true
+    onClicked: panel.toggle()
 
     readonly property var devices: Networking.devices.values
     readonly property var wifiDev: devices.find(d => d.type === DeviceType.Wifi && d.connected) ?? null
@@ -26,9 +28,10 @@ Chip {
              : Icons.wifi(root.wifiNet?.signalStrength ?? 0, !!root.wifiNet)
         color: root.online ? Theme.text : Theme.textFaint
     }
-    Label {
-        visible: root.showName && text.length > 0
-        text: root.wiredDev ? root.wiredDev.name : (root.wifiNet?.name ?? "")
-        Layout.maximumWidth: 140
+
+    NetworkPanel {
+        id: panel
+        anchorItem: root
+        ownerWindow: root.window
     }
 }
