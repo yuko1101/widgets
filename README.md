@@ -28,6 +28,7 @@ A close-up of the system area on the right: tray, CPU, RAM, network speed, Wi-Fi
 | CPU / RAM / temperature | `/proc/stat`, `/proc/meminfo`, hwmon (coretemp, k10temp, …) | Hover to show values, click to toggle detailed labels |
 | Network speed | `/proc/net/dev` (physical NICs only, to avoid double-counting VPN tunnels) | Hover to show values, click to keep them shown |
 | Network | NetworkManager | Click to open the network panel: turn Wi-Fi on / off, connect to networks in range (asks for the password when needed), disconnect or forget saved ones |
+| Bluetooth | BlueZ | Hidden without an adapter. Dots beside the icon mean a device is connected. Click to open the Bluetooth panel: turn Bluetooth on / off, pair and connect devices nearby, see their battery, disconnect or forget them |
 | Screen brightness | `/sys/class/backlight` | Hover to show the level |
 | Volume | PipeWire | Hover to show the level, click to mute |
 | Battery | UPower | Charge shown as a ring, with a bolt inside while on AC power. Hover for details: charge rate / power draw, time until full / empty (and the clock time), energy, health (capacity now / design) and cycle count |
@@ -155,10 +156,11 @@ src/                   QML config (the directory Quickshell loads)
   bar/
     Bar.qml            Layout, layer-shell setup, blur region
     modules/           Bar modules
-  components/          Shared components (Island, Chip, Icon, ValueIcon, LevelBar, Ring, Toggle, Label, Popups, Popover, NotificationCard)
+  components/          Shared components (Island, Chip, Icon, ValueIcon, LevelBar, Ring, Toggle, ActionButton, Label, Popups, Popover, MenuPanel, NotificationCard)
   notifications/       Notification toasts and the notification center
   media/               Media panel
   network/             Network panel (Wi-Fi list)
+  bluetooth/           Bluetooth panel (device list)
   config/
     Theme.qml          Visual settings (singleton)
     Icons.qml          SVG icon definitions (singleton)

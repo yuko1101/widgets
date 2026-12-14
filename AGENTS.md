@@ -25,11 +25,12 @@ nix/hm-module.nix      Home Manager module (`programs.widgets`: package, systemd
 src/                   All QML (the Quickshell config directory; run with `quickshell -p src`)
 src/shell.qml          Entry point. Creates one Bar per screen via Variants. Fixes `//@ pragma ShellId widgets`
 src/bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow layer
-src/bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, ScreenBrightness, Volume, Battery + BatteryPopover, NotificationBell)
+src/bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, BluetoothStatus, ScreenBrightness, Volume, Battery + BatteryPopover, NotificationBell)
 src/notifications/     NotificationToasts (pass-through overlay window at the top right) and NotificationCenter (overlay panel like TrayMenu, with Inbox / History tabs)
 src/media/             MediaPanel (overlay panel opened from the Media chip: blurred art background, accent from ColorQuantizer, cava visualizer, seek, controls, player switcher). The chip itself shows a MiniSpectrum while playing
 src/network/           NetworkPanel (overlay panel opened from the Network chip; scans only while open) and WifiRow (one network: connect, password prompt, disconnect, forget)
-src/components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Toggle (switch), Label, Popups (tracks the open menu), Popover (read-only hover card below a bar item; pointer passes through it), NotificationCard
+src/bluetooth/         BluetoothPanel (overlay panel opened from the BluetoothStatus chip; scans only while open) and DeviceRow (one device: pair, connect, disconnect, forget)
+src/components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Toggle (switch), ActionButton (text button), Label, Popups (tracks the open menu), Popover (read-only hover card below a bar item; pointer passes through it), MenuPanel (base of the network and Bluetooth panels: overlay, Esc / outside click, position), NotificationCard
 src/config/            Singletons: Theme, Icons
 src/services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, inbox, received log saved to `notification-log.json`, Do Not Disturb), Players (active MPRIS player), Cava (spectrum; ref-counted with acquire() / release()), Time (wall-clock time for the clock and relative timestamps)
 docs/screenshots/      Images for the README
@@ -116,6 +117,13 @@ Do not connect, disconnect, forget networks or flip the Wi-Fi switch on the real
 
 - NetworkManager keeps the profile of a first connection that failed (wrong password). `WifiRow` forgets it again unless it worked before.
 - Saved networks out of range stay in `networks` with `signalStrength` 0.
+
+### Testing the Bluetooth panel
+
+Do not switch the adapter, pair, connect or forget devices on the real system. In a test copy, replace `Bluetooth.defaultAdapter` in `BluetoothPanel.qml` with a mock `QtObject` (`enabled`, `state`, `discovering`, `pairable`, `devices.values`) holding mock devices.
+
+- Quickshell has no pairing agent. BlueZ then uses "just works" pairing (no PIN or passkey), and leaves the adapter non-bondable, so `BluetoothPanel.pair()` sets `pairable` while pairing and restores it afterwards.
+- Failed `pair()` / `connect()` calls are only logged by Quickshell. `DeviceRow` notices them by the state going back.
 
 ### Measuring CPU
 

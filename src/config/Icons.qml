@@ -189,4 +189,43 @@ Singleton {
         ];
     }
     function eyeOff(): var { return eye().concat([stroke("M4.5 19.5l15-15")]); }
+
+    // Bluetooth rune. With a connected device: a dot on each side
+    function bluetooth(connected: bool): var {
+        const rune = stroke("M7 7.5l10 9L12 21V3l5 4.5l-10 9");
+        return connected
+            ? [rune, filled("M4.6 12a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0zM22.6 12a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0z")]
+            : [rune];
+    }
+    // Device type from the icon name BlueZ reports ("audio-headset", "input-mouse", …)
+    function bluetoothDevice(icon: string): var {
+        if (icon === "audio-headset" || icon === "audio-headphones")
+            return [
+                stroke("M4 15v-2.5a8 8 0 0 1 16 0V15"),
+                filled("M4.5 13.5h1.5a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2V15a1.5 1.5 0 0 1 1.5-1.5zM19.5 13.5h-1.5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2V15a1.5 1.5 0 0 0-1.5-1.5z"),
+            ];
+        if (icon.startsWith("audio"))   // speaker
+            return [
+                stroke("M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"),
+                stroke("M15 14.5a3 3 0 1 1-6 0a3 3 0 1 1 6 0z"),
+                filled("M13.3 7.3a1.3 1.3 0 1 1-2.6 0a1.3 1.3 0 1 1 2.6 0z"),
+            ];
+        if (icon === "input-mouse")
+            return [stroke("M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6z"), stroke("M12 7.5v3")];
+        if (icon === "input-keyboard")
+            return [
+                stroke("M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"),
+                stroke("M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8 14h8"),
+            ];
+        if (icon === "input-gaming")
+            return [
+                stroke("M7.5 6.5h9a5.5 5.5 0 0 1 5.5 5.5v3a2.5 2.5 0 0 1-4.6 1.4L16 14.5H8l-1.4 1.9A2.5 2.5 0 0 1 2 15v-3a5.5 5.5 0 0 1 5.5-5.5z"),
+                stroke("M8 9v3M6.5 10.5h3M16 10.5h.01"),
+            ];
+        if (icon === "phone")
+            return [stroke("M8.5 2.5h7a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2z"), stroke("M11 18h2")];
+        if (icon === "computer")
+            return [stroke("M6 5h12a1.5 1.5 0 0 1 1.5 1.5V15h-15V6.5A1.5 1.5 0 0 1 6 5z"), stroke("M2.5 19h19")];
+        return bluetooth(false);
+    }
 }

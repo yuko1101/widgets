@@ -315,34 +315,4 @@ Rectangle {
             Item { Layout.fillWidth: true }
         }
     }
-
-    component ActionButton: Rectangle {
-        id: button
-        property string text
-        property bool primary: false
-        property bool danger: false
-        signal clicked()
-
-        implicitWidth: buttonLabel.implicitWidth + 24
-        implicitHeight: 28
-        radius: 8
-        opacity: enabled ? 1 : 0.4
-        color: primary ? Theme.accent : buttonMouse.containsMouse ? Theme.pressedColor : Theme.hoverColor
-        Behavior on color { ColorAnimation { duration: Theme.animFast } }
-
-        Label {
-            id: buttonLabel
-            anchors.centerIn: parent
-            text: button.text
-            font.pixelSize: Theme.fontSizeSmall + 1
-            color: button.primary ? Theme.accentFg : button.danger ? Theme.danger : Theme.text
-        }
-        MouseArea {
-            id: buttonMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: button.clicked()
-        }
-    }
 }

@@ -83,6 +83,7 @@ PanelWindow {
             Resources {}
             NetSpeed {}
             Network { window: bar }
+            BluetoothStatus { window: bar }
             ScreenBrightness {}
             Volume {}
             Battery {}
