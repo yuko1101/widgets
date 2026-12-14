@@ -6,7 +6,7 @@ import qs.config
 import qs.components
 
 // Volume of the PipeWire default output
-// Scroll: ±5%  Click: toggle mute
+// Hover: icon → volume (%)  Click: toggle mute
 Chip {
     id: root
     padding: 2   // Wi-Fi, brightness and volume sit tightly together
@@ -20,11 +20,6 @@ Chip {
     PwObjectTracker { objects: [root.sink] }
 
     onClicked: if (sink?.audio) sink.audio.muted = !muted
-    onWheel: w => {
-        if (!sink?.audio) return;
-        const step = w.angleDelta.y > 0 ? -0.05 : 0.05;   // Reversed direction: angleDelta.y > 0 lowers, < 0 raises
-        sink.audio.volume = Math.max(0, Math.min(1, Math.round((volume + step) * 20) / 20));
-    }
 
     spacing: 1
 
@@ -38,6 +33,5 @@ Chip {
     LevelBar {
         value: root.volume
         fillColor: root.muted ? Theme.textDim : Theme.accent
-        duration: Theme.animFast   // Follow scrolling quickly
     }
 }

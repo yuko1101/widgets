@@ -28,8 +28,8 @@ A close-up of the system area on the right: tray, CPU, RAM, network speed, Wi-Fi
 | CPU / RAM / temperature | `/proc/stat`, `/proc/meminfo`, hwmon (coretemp, k10temp, …) | Hover to show values, click to toggle detailed labels |
 | Network speed | `/proc/net/dev` (physical NICs only, to avoid double-counting VPN tunnels) | Hover to show values, click to keep them shown |
 | Network | NetworkManager | Click to show the SSID / interface name |
-| Screen brightness | `/sys/class/backlight` + logind `SetBrightness` (no root needed) | Hover to show the level, scroll for ±5% |
-| Volume | PipeWire | Hover to show the level, scroll for ±5%, click to mute |
+| Screen brightness | `/sys/class/backlight` | Hover to show the level |
+| Volume | PipeWire | Hover to show the level, click to mute |
 | Battery | UPower | Charge shown as a ring, with a bolt inside while on AC power. Hover for details: charge rate / power draw, time until full / empty (and the clock time), energy, health (capacity now / design) and cycle count |
 | Notifications | `org.freedesktop.Notifications` (built-in daemon) | Toasts at the top right (critical ones stay until closed; hovering pauses them). Bell: click to open the notification center (Inbox: notifications not dismissed yet; History: the last 200 received, including dismissed ones, with actions usable while the app still has the notification open; Do Not Disturb; Clear all), right-click to toggle Do Not Disturb |
 
