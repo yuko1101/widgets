@@ -35,6 +35,7 @@ Item {
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: e => {
+            if (e.angleDelta.y === 0) return;   // sent around a scroll gesture; not a direction
             const ws = root.windowsets;
             const cur = ws.findIndex(w => w.active);
             const next = cur + (e.angleDelta.y < 0 ? 1 : -1);
