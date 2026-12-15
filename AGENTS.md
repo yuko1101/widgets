@@ -25,14 +25,15 @@ nix/hm-module.nix      Home Manager module (`programs.widgets`: package, systemd
 src/                   All QML (the Quickshell config directory; run with `quickshell -p src`)
 src/shell.qml          Entry point. Creates one Bar per screen via Variants. Fixes `//@ pragma ShellId widgets`
 src/bar/Bar.qml        PanelWindow (layer-shell), three Islands, blur region, shadow layer
-src/bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, Tray, TrayMenu, Resources, NetSpeed, Network, BluetoothStatus, ScreenBrightness, Volume, Battery + BatteryPopover, NotificationBell)
+src/bar/modules/       Modules (Workspaces, ActiveWindow, Clock, Media, ShelfButton, Tray, TrayMenu, Resources, NetSpeed, Network, BluetoothStatus, ScreenBrightness, Volume, Battery + BatteryPopover, NotificationBell)
 src/notifications/     NotificationToasts (pass-through overlay window at the top right) and NotificationCenter (overlay panel like TrayMenu, with Inbox / History tabs)
 src/media/             MediaPanel (overlay panel opened from the Media chip: blurred art background, accent from ColorQuantizer, cava visualizer, seek, controls, player switcher). The chip itself shows a MiniSpectrum while playing
 src/network/           NetworkPanel (overlay panel opened from the Network chip; scans only while open) and WifiRow (one network: connect, password prompt, disconnect, forget)
 src/bluetooth/         BluetoothPanel (overlay panel opened from the BluetoothStatus chip; scans only while open) and DeviceRow (one device: pair, connect, disconnect, forget)
+src/shelf/             ShelfPanel (overlay panel opened from the ShelfButton chip; also a drop target) and ShelfRow (one item: drag out, open / copy, remove)
 src/components/        Shared components: Island, Chip (hoverable button), Icon, ValueIcon (icon ⇄ value), LevelBar, Ring (circular progress), Toggle (switch), ActionButton (text button), Label, Popups (tracks the open menu), Popover (read-only hover card below a bar item; pointer passes through it), MenuPanel (base of the network and Bluetooth panels: overlay, Esc / outside click, position), NotificationCard
 src/config/            Singletons: Theme, Icons
-src/services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, inbox, received log saved to `notification-log.json`, Do Not Disturb), Players (active MPRIS player), Cava (spectrum; ref-counted with acquire() / release()), Time (wall-clock time for the clock and relative timestamps)
+src/services/          Singletons: SysStats (CPU / memory usage, CPU temperature), NetStats (network speed), Brightness (screen brightness; writes go through logind SetBrightness), TrayPins (tray pins; saved to `Quickshell.statePath("tray.json")`), Notifs (notification daemon, inbox, received log saved to `notification-log.json`, Do Not Disturb), Players (active MPRIS player), Cava (spectrum; ref-counted with acquire() / release()), Time (wall-clock time for the clock and relative timestamps), Shelf (items dropped on the shelf: file / link references, text, image data saved to the cache dir; kept in memory only)
 docs/screenshots/      Images for the README
 ```
 
@@ -125,6 +126,13 @@ Do not switch the adapter, pair, connect or forget devices on the real system. I
 - Quickshell has no pairing agent. BlueZ then uses "just works" pairing (no PIN or passkey), and leaves the adapter non-bondable, so `BluetoothPanel.pair()` sets `pairable` while pairing and restores it afterwards.
 - Failed `pair()` / `connect()` calls are only logged by Quickshell. `DeviceRow` notices them by the state going back.
 
+### Testing drag and drop
+
+`dragon-drop` (nixpkgs) is a small drag source (`dragon-drop FILE…`) and drop target (`dragon-drop --target --print-path --keep`). Drag with `ydotool` as described above. For text, links and image data, call `Shelf.addDrop()` in a test copy with fake drop objects (`hasUrls`, `urls`, `hasText`, `text`, `formats`, `getDataAsArrayBuffer`). Copying overwrites the user's clipboard: save it with `wl-paste -n` first and restore it with `wl-copy` afterwards.
+
+- A chip puts its children into its layout: give a `DropArea` (or anything that should cover the chip) `parent: root`.
+- While dragging out of a panel, `MenuPanel.passThrough` limits the input region to the card, so the drop reaches the app below the transparent overlay.
+
 ### Measuring CPU
 
 Measure quickshell's CPU time over 10 s from `/proc/<pid>/stat` (fields 14 + 15, divided by `getconf CLK_TCK`), in a test copy started from a scratch directory (find its pid by `readlink /proc/<pid>/cwd`). Bisect by deleting one module line from `src/bar/Bar.qml` per run. Reference numbers (one core, scale 1.25, single monitor): empty shell 0%, idle bar ≈ 2.6%, playing with the mini spectrum at 30 Hz ≈ 12.4% (15 Hz ≈ 8.2%), cava itself 1.4–2.7%.
@@ -161,7 +169,7 @@ Measure quickshell's CPU time over 10 s from `/proc/<pid>/stat` (fields 14 + 15,
 ## Nix packaging
 
 - Only `src/` goes into the package's store path (`lib.fileset` in `flake.nix`). Keep every QML file under `src/`.
-- Commands run by `Process` inside the QML (`sh`, `cat`, `basename`, `busctl`, `cava`) must be in the wrapper's `runtimeInputs`, since a systemd user service may have a minimal `PATH`.
+- Commands run by `Process` inside the QML (`sh`, `cat`, `basename`, `busctl`, `cava`, `rm`, `xdg-open`) must be in the wrapper's `runtimeInputs`, since a systemd user service may have a minimal `PATH`.
 - Flakes only see files tracked by git: `git add` new Nix files before `nix build` / `nix flake check`.
 - Keep `//@ pragma ShellId widgets` in `src/shell.qml`; without it the state directory follows the config path, which changes with every store rebuild.
 - Check with `nix build .#widgets` and `nix flake check` (the `unknown flake output 'homeManagerModules'` warning is expected).

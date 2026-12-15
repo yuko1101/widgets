@@ -22,6 +22,8 @@ PanelWindow {
     default property alias content: column.data
 
     property int panelWidth: 320
+    // Only the card takes input (e.g. while dragging something out of it to another app)
+    property bool passThrough: false
     readonly property int gap: 6
     readonly property int screenMargin: 8
 
@@ -63,6 +65,8 @@ PanelWindow {
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     BackgroundEffect.blurRegion: Region { item: panel; radius: panel.radius }
+    mask: passThrough ? cardRegion : null
+    Region { id: cardRegion; item: panel }
 
     // Close on clicks outside the panel
     MouseArea {

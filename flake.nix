@@ -41,6 +41,7 @@
               bash,
               systemd,
               cava,
+              xdg-utils,
             }:
             writeShellApplication {
               name = "widgets";
@@ -50,6 +51,7 @@
                 bash
                 systemd
                 cava
+                xdg-utils
               ];
               text = ''
                 exec quickshell -p ${src} "$@"

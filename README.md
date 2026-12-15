@@ -27,6 +27,7 @@ A close-up of the system area on the right: tray, CPU, RAM, network speed, Wi-Fi
 | Tray | StatusNotifierItem | Left-click: activate, middle-click: secondary action, right-click: menu. Pinned items are always shown; the rest hide behind "‹". Drag & drop to reorder (dropping across the divider pins / unpins). Pinning is also available at the bottom of each menu |
 | CPU / RAM / temperature | `/proc/stat`, `/proc/meminfo`, hwmon (coretemp, k10temp, …) | Hover to show values, click to toggle detailed labels |
 | Network speed | `/proc/net/dev` (physical NICs only, to avoid double-counting VPN tunnels) | Hover to show values, click to keep them shown |
+| Shelf | — | Drop files, links or text on the icon to hold them for a while (until removed or the bar restarts). Click to open the shelf: drag items out into other apps, click to open files and links or copy text |
 | Network | NetworkManager | Click to open the network panel: turn Wi-Fi on / off, connect to networks in range (asks for the password when needed), disconnect or forget saved ones |
 | Bluetooth | BlueZ | Hidden without an adapter. Dots beside the icon mean a device is connected. Click to open the Bluetooth panel: turn Bluetooth on / off, pair and connect devices nearby, see their battery, disconnect or forget them |
 | Screen brightness | `/sys/class/backlight` | Hover to show the level |
@@ -161,6 +162,7 @@ src/                   QML config (the directory Quickshell loads)
   media/               Media panel
   network/             Network panel (Wi-Fi list)
   bluetooth/           Bluetooth panel (device list)
+  shelf/               Shelf panel (items dropped on the shelf icon)
   config/
     Theme.qml          Visual settings (singleton)
     Icons.qml          SVG icon definitions (singleton)

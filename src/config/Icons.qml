@@ -228,4 +228,35 @@ Singleton {
             return [stroke("M6 5h12a1.5 1.5 0 0 1 1.5 1.5V15h-15V6.5A1.5 1.5 0 0 1 6 5z"), stroke("M2.5 19h19")];
         return bluetooth(false);
     }
+
+    // Shelf: an open tray with a box dropping in
+    function shelf(): var {
+        return [
+            stroke("M3 13.5v4A2.5 2.5 0 0 0 5.5 20h13a2.5 2.5 0 0 0 2.5-2.5v-4"),
+            stroke("M3 13.5h4.5l1.5 2.5h6l1.5-2.5H21"),
+            stroke("M12 4v8M8.5 8.5L12 12l3.5-3.5"),
+        ];
+    }
+    // Sheet of paper with a folded corner
+    function file(): var {
+        return [stroke("M13.5 3H7.5A2 2 0 0 0 5.5 5v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"), stroke("M13.5 3v5h5")];
+    }
+    // Lines of text
+    function text(): var {
+        return [stroke("M5 6h14M5 10h14M5 14h14M5 18h9")];
+    }
+    // Two chain links
+    function link(): var {
+        return [
+            stroke("M10.5 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"),
+            stroke("M13.5 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"),
+        ];
+    }
+    // Two overlapping sheets
+    function copy(): var {
+        return [
+            stroke("M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"),
+            stroke("M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"),
+        ];
+    }
 }

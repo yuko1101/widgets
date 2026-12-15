@@ -79,6 +79,7 @@ PanelWindow {
             anchors.rightMargin: Theme.edgePadding
             anchors.verticalCenter: parent.verticalCenter
 
+            ShelfButton { window: bar }
             Tray { window: bar }
             Resources {}
             NetSpeed {}
